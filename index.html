@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>LUCSTUDIO — Web Design · Art Direction · Digital Experiences</title>
+<meta name="description" content="LUCSTUDIO — Estudio de diseño web editorial, dirección de arte digital y experiencias visuales a medida.">
+<meta name="theme-color" content="#F3EFEA">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;1,300;1,400&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  /* Paleta: negro tinta, crema, oliva y arena-chocolate */
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          cream:'#F3EFEA', sand:'#E8E2D9', dune:'#DDD3C6', stone:'#8C857A', ink:'#18181B', inkSoft:'#3A3835',
+          olive:'#6B6A4B', sage:'#A7AD93',
+          mocha:'#7A6250',   /* arena chocolate: acentos de texto */
+          latte:'#B8A28B',   /* arena tostada: líneas y detalles */
+          linen:'#DCCFBF',   /* arena clara: fondos suaves */
+        },
+        fontFamily: {
+          serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+          sans:    ['"Instrument Sans"', 'system-ui', 'sans-serif'],
+          display: ['"Newsreader"', 'Georgia', 'serif'],
+          mono:    ['"Instrument Sans"', 'system-ui', 'sans-serif'],
+        },
+      }
+    }
+  }
+</script>
+
+<style>
+  :root{ --cream:#F3EFEA; --sand:#E8E2D9; --stone:#8C857A; --ink:#18181B; --olive:#6B6A4B; --mocha:#7A6250; --latte:#B8A28B; --linen:#DCCFBF;
+         --ease:cubic-bezier(.16,1,.3,1); --bar:34px; }
+  html{ scroll-behavior:smooth; }
+  body{ background:var(--cream); color:var(--ink); -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; overflow-x:hidden; }
+  ::selection{ background:var(--ink); color:var(--cream); }
+
+  /* Grano de papel */
+  .grain::after{
+    content:""; position:fixed; inset:-50%; pointer-events:none; z-index:80; opacity:.06;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.09  0 0 0 0 0.08  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    animation:grain 1.2s steps(4) infinite;
+  }
+  @keyframes grain{ 0%{transform:translate(0,0)} 25%{transform:translate(-2%,1%)} 50%{transform:translate(1%,-2%)} 75%{transform:translate(-1%,2%)} 100%{transform:translate(0,0)} }
+
+  /* Sistema tipográfico (referencia Enky): Newsreader para títulos, Instrument Sans para texto, Cormorant solo para el sello */
+  body{ font-family:"Instrument Sans", system-ui, sans-serif; }
+  .font-display{ font-family:"Newsreader", Georgia, serif; font-weight:400; font-optical-sizing:auto; letter-spacing:-.022em; }
+  .font-display em{ font-style:italic; }
+  .label{ font-family:"Instrument Sans", system-ui, sans-serif; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; }
+  .tnum{ font-variant-numeric:tabular-nums; }
+
+  /* ---------- Barra superior oliva (siempre en movimiento) ---------- */
+  /* Barra superior: un mensaje por vez, entra desde abajo y sale hacia arriba */
+  .tb-item{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:.7rem; font-size:12.5px; font-weight:500; letter-spacing:.01em;
+    opacity:0; transform:translateY(100%); transition:transform .9s var(--ease), opacity .9s var(--ease); white-space:nowrap; }
+  .tb-item.on{ opacity:1; transform:none; }
+  .tb-item.out{ opacity:0; transform:translateY(-100%); }
+  .tb-item i{ width:5px; height:5px; border-radius:999px; background:var(--olive); }
+  #progress{ transform-origin:left; transform:scaleX(0); }
+
+  /* ---------- Hero ---------- */
+  .hero-word{ font-size:clamp(3.4rem, 8.2vw, 8.6rem); line-height:.86; letter-spacing:-.035em; font-weight:300; }
+  .hero-line{ display:block; overflow:hidden; padding-bottom:.08em; }
+  .hero-line > span{ display:inline-block; transform:translateY(108%); transition:transform 1.6s var(--ease); }
+  .is-loaded .hero-line > span{ transform:translateY(0); }
+  .is-loaded .hero-line:nth-child(2) > span{ transition-delay:.1s; }
+  .hero-glow{ position:absolute; border-radius:999px; filter:blur(90px); opacity:.45; pointer-events:none; }
+
+  .fade-in{ opacity:0; transform:translateY(14px); transition:opacity 1.2s var(--ease), transform 1.2s var(--ease); }
+  .is-loaded .fade-in{ opacity:1; transform:none; }
+  .is-loaded .d1{ transition-delay:.45s } .is-loaded .d2{ transition-delay:.65s } .is-loaded .d3{ transition-delay:.85s }
+
+  .glass{ background:rgba(243,239,234,.62); backdrop-filter:blur(22px) saturate(1.15); -webkit-backdrop-filter:blur(22px) saturate(1.15);
+    border:1px solid rgba(255,255,255,.5); border-top-color:rgba(255,255,255,.8);
+    box-shadow:0 30px 60px -30px rgba(24,24,27,.35), 0 10px 20px -12px rgba(24,24,27,.15); }
+
+  /* ---------- Revelado al scrollear ---------- */
+  [data-reveal]{ opacity:0; transform:translateY(36px); transition:opacity 1.3s var(--ease), transform 1.3s var(--ease); transition-delay:var(--delay,0s); }
+  [data-reveal].in{ opacity:1; transform:none; }
+  [data-reveal="mask"]{ opacity:1; transform:none; }
+  [data-reveal="mask"] > .mask-inner{ display:block; clip-path:inset(0 0 100% 0); transform:translateY(.25em); transition:clip-path 1.5s var(--ease), transform 1.5s var(--ease); transition-delay:var(--delay,0s); }
+  [data-reveal="mask"].in > .mask-inner{ clip-path:inset(0 0 -.2em 0); transform:none; }
+
+  /* ---------- Botones ---------- */
+  .btn{ position:relative; display:inline-flex; align-items:center; gap:.9rem; padding:.95rem 1.5rem; font-family:"Instrument Sans",system-ui,sans-serif; font-size:14px; font-weight:500; letter-spacing:0; border-radius:999px; border:1px solid var(--ink); overflow:hidden; isolation:isolate; transition:color .6s var(--ease); white-space:nowrap; }
+  .btn::before{ content:""; position:absolute; inset:0; background:var(--ink); transform:scaleY(0); transform-origin:bottom; transition:transform .6s var(--ease); z-index:-1; }
+  .btn:hover::before{ transform:scaleY(1); }
+  .btn:hover{ color:var(--cream); }
+  .btn-solid{ background:var(--ink); color:var(--cream); }
+  .btn-solid::before{ background:var(--olive); }
+  .btn .arrow{ display:inline-block; width:22px; height:1px; background:currentColor; position:relative; transition:width .5s var(--ease); }
+  .btn .arrow::after{ content:""; position:absolute; right:0; top:-3px; width:7px; height:7px; border-top:1px solid currentColor; border-right:1px solid currentColor; transform:rotate(45deg); }
+  .btn:hover .arrow{ width:34px; }
+  /* Brillo que cruza los botones principales de derecha a izquierda */
+  .btn-sheen::after{ content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+    background:linear-gradient(250deg, transparent 30%, rgba(255,255,255,.34) 50%, transparent 70%);
+    transform:translateX(120%); animation:sheenRL 2.8s ease-in-out .3s infinite; }
+  .btn-sheen:not(.btn-solid)::after{ background:linear-gradient(250deg, transparent 30%, rgba(107,106,75,.22) 50%, transparent 70%); }
+  @keyframes sheenRL{ 0%{ transform:translateX(120%);} 45%,100%{ transform:translateX(-120%);} }
+
+  .chip{ display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.85rem 0; border-top:1px solid rgba(24,24,27,.14); transition:padding .5s var(--ease); }
+  .chip:hover{ padding-left:.4rem; }
+  .chip .go{ width:26px; height:26px; border:1px solid rgba(24,24,27,.25); border-radius:999px; display:grid; place-items:center; transition:background .4s var(--ease), color .4s var(--ease), border-color .4s; }
+  .chip:hover .go{ background:var(--ink); color:var(--cream); border-color:var(--ink); }
+
+  .link-u{ background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat; transition:background-size .6s var(--ease); }
+  .link-u:hover, .link-u.active{ background-size:100% 1px; }
+
+  /* ---------- Idioma ---------- */
+  .lang-btn{ color:var(--stone); transition:color .4s var(--ease); }
+  .lang-btn:hover, .lang-btn.active{ color:var(--ink); }
+
+
+  #nav .label, #nav .lang-btn{ text-transform:none; letter-spacing:0; font-size:13.5px; font-weight:500; }
+  /* ---------- Escenario (scrollytelling) ---------- */
+  .stage-window{ box-shadow:0 50px 80px -40px rgba(24,24,27,.35), 0 18px 30px -18px rgba(24,24,27,.18); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    transform:perspective(1400px) rotateX(calc(4deg - var(--p,0) * 4deg)) rotateY(calc(-6deg + var(--p,0) * 12deg)); transition:transform .3s linear; }
+  .scene-v{ position:absolute; inset:36px 0 0 0; opacity:0; transform:translateY(18px) scale(.98); filter:blur(6px); transition:opacity .9s var(--ease), transform .9s var(--ease), filter .9s var(--ease); }
+  .stage[data-step="0"] [data-scene="0"], .stage[data-step="1"] [data-scene="1"], .stage[data-step="2"] [data-scene="2"]{ opacity:1; transform:none; filter:none; }
+  .bar{ height:8%; transition:height 1.2s var(--ease); }
+  .stage[data-step="2"] .bar{ height:var(--h); }
+  .float-card{ position:absolute; padding:14px 16px; border-radius:16px; box-shadow:0 24px 40px -22px rgba(24,24,27,.45); transition:transform 1s var(--ease), opacity 1s var(--ease); }
+  .fc-1{ left:-7%; top:58%; transform:translate3d(calc(var(--p,0)*-30px), calc(var(--p,0)*-120px), 0) rotate(calc(-10deg + var(--p,0)*14deg)); }
+  .fc-2{ right:-6%; top:-6%; transform:translate3d(calc(var(--p,0)*20px), calc(var(--p,0)*90px), 0) rotate(calc(8deg - var(--p,0)*16deg)); }
+  .fc-3{ right:6%; bottom:-9%; transform:translate3d(calc(var(--p,0)*-60px), calc(var(--p,0)*-30px), 0) rotate(calc(-4deg + var(--p,0)*10deg)); }
+  .stage[data-step="0"] .fc-1, .stage[data-step="1"] .fc-2, .stage[data-step="2"] .fc-3{ box-shadow:0 30px 50px -20px rgba(24,24,27,.55); }
+  .story-dot{ width:7px; height:7px; border-radius:999px; border:1px solid rgba(24,24,27,.35); transition:background .5s, border-color .5s; }
+  .story-dot.on{ background:var(--olive); border-color:var(--olive); }
+  .story-step .step-text{ opacity:.25; transition:opacity .8s var(--ease); }
+  .story-step.on .step-text{ opacity:1; }
+  @media (max-width:1023px){ .story-step .step-text{ opacity:1; } .float-card{ padding:9px 11px; border-radius:12px; scale:.72; } .fc-1{ left:-9%; top:64%; } .fc-2{ right:-9%; top:-12%; } .fc-3{ right:-4%; bottom:-14%; } }
+
+  /* ---------- Proceso ---------- */
+  .rail-fill{ transform-origin:left; transform:scaleX(var(--p,0)); }
+  .rail-fill-v{ transform-origin:top; transform:scaleY(var(--p,0)); }
+  .step-dot{ transition:background .6s var(--ease), transform .6s var(--ease), border-color .6s; }
+  .step.on .step-dot{ background:var(--olive); border-color:var(--olive); transform:scale(1.25); }
+  .step .step-body{ opacity:.35; transition:opacity .8s var(--ease); }
+  .step.on .step-body{ opacity:1; }
+
+  /* ---------- Proyectos ---------- */
+  .filter-btn{ position:relative; padding:.4rem 0; color:var(--stone); transition:color .4s var(--ease); }
+  .filter-btn::after{ content:""; position:absolute; left:0; bottom:0; height:1px; width:100%; background:var(--ink); transform:scaleX(0); transform-origin:left; transition:transform .6s var(--ease); }
+  .filter-btn:hover, .filter-btn.active{ color:var(--ink); }
+  .filter-btn.active::after{ transform:scaleX(1); }
+  .project{ transition:opacity .6s var(--ease), transform .8s var(--ease); }
+  .project.is-hidden{ opacity:0; transform:translateY(24px) scale(.985); pointer-events:none; display:none; }
+  .device{ background:#1d1c1f; border-radius:14px; padding:9px; box-shadow:0 1px 0 rgba(255,255,255,.08) inset, 0 40px 60px -30px rgba(24,24,27,.45), 0 12px 24px -12px rgba(24,24,27,.25); transition:transform 1s var(--ease); }
+  .project:hover .device{ transform:translateY(-6px); }
+  .screen{ position:relative; aspect-ratio:16/10.5; border-radius:6px; overflow:hidden; background:#EAE6DF; cursor:ns-resize; -webkit-user-select:none; user-select:none; }
+  .walk{ position:absolute; inset:0; background-size:100% auto; background-repeat:no-repeat; background-position:50% 0%; animation:walk 24s ease-in-out infinite; }
+  @keyframes walk{ 0%,8%{ background-position:50% 0%;} 30%,38%{ background-position:50% 36%;} 60%,68%{ background-position:50% 72%;} 88%,94%{ background-position:50% 100%;} 100%{ background-position:50% 0%;} }
+  .shield{ position:absolute; inset:0; z-index:5; background:linear-gradient(180deg, transparent 70%, rgba(24,24,27,.18)); }
+  .lock-tag{ position:absolute; right:10px; bottom:10px; z-index:6; padding:5px 8px; background:rgba(243,239,234,.85); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.5); }
+  .walk-bar{ position:absolute; right:4px; top:8px; bottom:8px; width:2px; z-index:6; background:rgba(24,24,27,.1); border-radius:2px; overflow:hidden; }
+  .walk-bar i{ position:absolute; left:0; right:0; height:22%; background:rgba(24,24,27,.55); border-radius:2px; top:var(--wp,0%); transition:top .2s linear; }
+  .swatch{ width:28px; height:28px; border-radius:999px; border:1px solid rgba(24,24,27,.12); transition:transform .5s var(--ease); }
+  .project:hover .swatch{ transform:translateY(-2px); }
+
+  /* ---------- Nav ---------- */
+  .nav-blur{ background:rgba(243,239,234,.78); backdrop-filter:blur(18px) saturate(1.1); -webkit-backdrop-filter:blur(18px) saturate(1.1); }
+  #header{ transition:transform .7s var(--ease); }
+  #header.hide{ transform:translateY(calc(-100% + var(--bar))); }
+  #nav{ transition:background .5s, border-color .5s; }
+  #toast{ transition:opacity .5s var(--ease), transform .5s var(--ease); }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{ animation:none !important; transition:none !important; }
+    [data-reveal]{ opacity:1; transform:none; }
+    [data-reveal="mask"] > .mask-inner{ clip-path:none; transform:none; }
+  }
+</style>
+</head>
+
+<body class="grain font-sans">
+
+<!-- ======================================================
+     ENCABEZADO: barra oliva en movimiento + navegación
+====================================================== -->
+<header id="header" class="fixed top-0 inset-x-0 z-50">
+  <div class="relative bg-sand/85 backdrop-blur-md text-ink h-[var(--bar)] overflow-hidden border-b border-ink/10">
+    <div class="absolute inset-0" id="topbar" aria-live="off"></div>
+    <span id="progress" class="absolute left-0 bottom-0 h-px w-full bg-olive"></span>
+  </div>
+  <div id="nav" class="border-b border-transparent">
+    <div class="max-w-[1600px] mx-auto px-5 md:px-10 h-16 md:h-[72px] grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+      <a href="#inicio" class="font-serif text-[22px] md:text-2xl tracking-[-0.01em] font-medium justify-self-start">LUC<span class="italic font-light">studio</span></a>
+
+      <!-- Centro: Menú + secciones -->
+      <nav class="hidden lg:flex items-center gap-8 label" aria-label="Secciones">
+        <span class="text-stone" data-i18n="nav.menu">Menú</span>
+        <span class="w-6 h-px bg-ink/25"></span>
+        <a href="#estudio" class="link-u" data-i18n="nav.studio">Estudio</a>
+        <a href="#proyectos" class="link-u" data-i18n="nav.projects">Proyectos</a>
+        <a href="#proceso" class="link-u" data-i18n="nav.process">Proceso</a>
+        <a href="#contacto" class="link-u" data-i18n="nav.contact">Contacto</a>
+      </nav>
+      <button id="menuBtn" class="lg:hidden label justify-self-center flex items-center gap-2" aria-expanded="false" aria-controls="mobileMenu">
+        <span class="flex flex-col gap-[3px]"><i class="block w-4 h-px bg-ink"></i><i class="block w-4 h-px bg-ink"></i></span>
+        <span data-i18n="nav.menu">Menú</span>
+      </button>
+
+      <!-- Derecha: idioma + CTA -->
+      <div class="justify-self-end flex items-center gap-5 md:gap-7">
+        <div class="label flex items-center gap-2" role="group" aria-label="Idioma / Language">
+          <button class="lang-btn" data-lang="es">ES</button><span class="text-ink/25">/</span><button class="lang-btn" data-lang="en">EN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="mobileMenu" class="lg:hidden hidden nav-blur border-y border-ink/10">
+    <nav class="px-5 md:px-10 py-8 flex flex-col gap-6 font-display text-4xl font-light">
+      <a href="#estudio" data-i18n="nav.studio">Estudio</a><a href="#proyectos" data-i18n="nav.projects">Proyectos</a><a href="#proceso" data-i18n="nav.process">Proceso</a><a href="#contacto" class="italic" data-i18n="nav.contact">Contacto</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ======================================================
+     HERO
+====================================================== -->
+<section id="inicio" class="relative overflow-hidden bg-cream lg:min-h-[100svh]">
+  <div class="hero-glow w-[60vw] h-[60vw] lg:w-[38vw] lg:h-[38vw] bg-linen right-[2vw] top-[16%]" aria-hidden="true"></div>
+  <div class="hero-glow w-[40vw] h-[40vw] lg:w-[22vw] lg:h-[22vw] bg-sage right-[34vw] bottom-[6%]" aria-hidden="true"></div>
+
+  <div class="relative z-10 max-w-[1600px] mx-auto px-5 md:px-10 lg:min-h-[100svh] flex flex-col pt-[calc(var(--bar)+64px)] md:pt-[calc(var(--bar)+72px)]">
+    <div class="h-[6svh] md:h-[8svh] lg:hidden"></div>
+
+    <div class="lg:flex-1 grid grid-cols-12 gap-x-6 gap-y-14 pb-8 lg:pb-10 lg:pt-16">
+      <div class="col-span-12 md:col-span-10 lg:col-span-6 flex flex-col justify-between gap-12 lg:gap-10">
+        <div>
+          <h1 class="font-display text-[2.5rem] md:text-[3.3rem] lg:text-[3.4rem] xl:text-[4rem] leading-[1.02]">
+            <span class="hero-line"><span data-i18n="hero.l1">No hacemos páginas.</span></span>
+            <span class="hero-line"><span data-i18n="hero.l2">Construimos el lugar donde tu marca se vuelve inolvidable.</span></span>
+          </h1>
+          <div class="mt-9 flex flex-wrap gap-3 fade-in d1">
+            <a href="#proyectos" class="btn btn-solid btn-sheen"><span data-i18n="cta.explore">Explorar Proyectos</span> <span class="arrow"></span></a>
+            <a href="#contacto" class="btn btn-sheen bg-cream/40"><span data-i18n="cta.start">Iniciar Proyecto</span></a>
+          </div>
+        </div>
+        <p class="font-serif hero-word text-ink select-none" aria-label="LUCstudio" data-parallax="-0.05">
+          <span class="hero-line"><span>LUC<em class="italic font-light">studio</em></span></span>
+        </p>
+      </div>
+
+      <aside id="contacto" class="scroll-mt-32 col-span-12 md:col-span-9 md:col-start-4 lg:col-span-5 lg:col-start-8 self-end glass rounded-[26px] p-6 md:p-8 fade-in d2">
+        <div class="flex items-center justify-between label text-inkSoft">
+          <span data-i18n="contact.label">Contacto directo</span>
+          <span class="hidden sm:flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-olive animate-pulse"></span><span data-i18n="contact.reply">Respuesta en menos de 48 h</span></span>
+        </div>
+        <p class="font-display text-[2rem] md:text-[2.4rem] leading-[1.02]  mt-5" data-i18n="contact.title">Tu marca merece<br>una escena propia: <em class="text-olive">Empecemos.</em></p>
+        <p id="demoContext" class="mt-4 label text-olive hidden"></p>
+        <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <a data-link="wa" target="_blank" rel="noopener" class="btn btn-solid justify-between"><span data-i18n="contact.wa">WhatsApp directo</span> <span class="arrow"></span></a>
+          <a data-link="mail" class="btn justify-between bg-cream/40"><span data-i18n="contact.mail">Escribir un email</span> <span class="arrow"></span></a>
+        </div>
+        <div class="mt-6">
+          <a data-link="mail" class="chip"><span class="label text-ink">Email</span><span class="flex items-center gap-3"><span class="text-[13px] text-inkSoft" data-config="email"></span><span class="go text-[11px]">→</span></span></a>
+          <a data-link="wa" target="_blank" rel="noopener" class="chip"><span class="label text-ink">WhatsApp</span><span class="flex items-center gap-3"><span class="text-[13px] text-inkSoft tnum" data-config="whatsappLabel"></span><span class="go text-[11px]">→</span></span></a>
+          <a data-link="ig" target="_blank" rel="noopener" class="chip border-b"><span class="label text-ink">Instagram</span><span class="flex items-center gap-3"><span class="text-[13px] text-inkSoft" data-config="instagramLabel"></span><span class="go text-[11px]">→</span></span></a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================
+     ESPECIALIDADES — scrollytelling (la pantalla se transforma al scrollear)
+====================================================== -->
+<section id="estudio" class="relative border-t border-ink/10">
+  <div class="max-w-[1600px] mx-auto px-5 md:px-10">
+    <div id="story" class="relative grid grid-cols-1 lg:grid-cols-12 lg:gap-10">
+
+      <!-- Escenario fijo -->
+      <div class="lg:col-span-7 lg:col-start-6 lg:row-start-1 sticky top-[calc(var(--bar)+64px)] md:top-[calc(var(--bar)+72px)] z-0 h-[46svh] md:h-[52svh] lg:h-[calc(100svh-var(--bar)-72px)] flex items-center justify-center pointer-events-none">
+        <div class="stage relative w-[86%] md:w-[72%] lg:w-[78%] aspect-[16/11]" id="stage" data-step="0">
+          <div class="stage-window absolute inset-0 rounded-[22px] bg-cream/80 border border-white/70 overflow-hidden">
+            <div class="flex items-center gap-1.5 px-4 h-9 border-b border-ink/10">
+              <i class="w-2 h-2 rounded-full bg-ink/15"></i><i class="w-2 h-2 rounded-full bg-ink/15"></i><i class="w-2 h-2 rounded-full bg-ink/15"></i>
+              <span class="ml-auto text-[10px] text-stone border border-ink/10 rounded-full px-3 py-0.5" data-i18n="st.url">tumarca.com</span>
+            </div>
+            <!-- Escena: editorial -->
+            <div class="scene-v" data-scene="0">
+              <div class="absolute inset-x-[7%] top-[16%] grid grid-cols-12 gap-4 items-end">
+                <div class="col-span-7">
+                  <p class="label !text-[8px] text-stone" data-i18n="st.s1.k">Edición de marca</p>
+                  <p class="font-display text-[clamp(18px,2.6vw,42px)] leading-[1] mt-2" data-i18n="st.s1.t">La revista de tu marca.</p>
+                  <div class="mt-4 space-y-1.5"><i class="block h-[5px] w-[90%] bg-ink/12 rounded"></i><i class="block h-[5px] w-[70%] bg-ink/12 rounded"></i></div>
+                  <span class="inline-block mt-4 px-3 py-1.5 rounded-full bg-ink text-cream text-[9px]">Explorar →</span>
+                </div>
+                <div class="col-span-5 aspect-square rounded-[12px] bg-gradient-to-b from-sand to-[#B9B596]"></div>
+              </div>
+              <div class="absolute inset-x-[7%] bottom-[7%] grid grid-cols-3 gap-4">
+                <i class="h-12 rounded-[8px] bg-ink/[.06]"></i><i class="h-12 rounded-[8px] bg-ink/[.06]"></i><i class="h-12 rounded-[8px] bg-olive/25"></i>
+              </div>
+            </div>
+            <!-- Escena: dirección de arte -->
+            <div class="scene-v" data-scene="1">
+              <div class="absolute inset-[9%] top-[17%] grid grid-cols-12 gap-5">
+                <div class="col-span-6">
+                  <p class="font-display text-[clamp(60px,9vw,150px)] leading-[.8]">Aa</p>
+                  <p class="mt-3 text-[10px] text-stone" data-i18n="st.type">Sistema tipográfico a medida</p>
+                  <div class="mt-4 space-y-2">
+                    <p class="font-display text-[clamp(14px,1.6vw,24px)] leading-none" data-i18n="st.s2.t">Una sola voz.</p>
+                    <i class="block h-[4px] w-[80%] bg-ink/12 rounded"></i><i class="block h-[4px] w-[60%] bg-ink/12 rounded"></i>
+                  </div>
+                </div>
+                <div class="col-span-6 grid grid-cols-2 gap-3 content-center">
+                  <div class="aspect-square rounded-full bg-[#F4EFEA] border border-ink/10"></div>
+                  <div class="aspect-square rounded-full bg-[#E3C4BC]"></div>
+                  <div class="aspect-square rounded-full bg-[#8FA4B2]"></div>
+                  <div class="aspect-square rounded-full bg-[#2C3A49]"></div>
+                </div>
+              </div>
+            </div>
+            <!-- Escena: experiencias -->
+            <div class="scene-v" data-scene="2">
+              <div class="absolute inset-[8%] top-[16%]">
+                <div class="grid grid-cols-3 gap-3">
+                  <div class="rounded-[10px] bg-white/60 border border-ink/10 p-3"><p class="text-[8px] text-stone uppercase tracking-wider" data-i18n="st.k1">Visitas</p><p class="font-display text-[clamp(16px,2vw,30px)] tnum">12.480</p></div>
+                  <div class="rounded-[10px] bg-white/60 border border-ink/10 p-3"><p class="text-[8px] text-stone uppercase tracking-wider" data-i18n="st.k2">Consultas</p><p class="font-display text-[clamp(16px,2vw,30px)] tnum">318</p></div>
+                  <div class="rounded-[10px] bg-olive text-cream p-3"><p class="text-[8px] text-cream/70 uppercase tracking-wider" data-i18n="st.k3">Conversión</p><p class="font-display text-[clamp(16px,2vw,30px)] tnum">+42%</p></div>
+                </div>
+                <div class="mt-4 h-[46%] flex items-end gap-[3%] border-b border-ink/15 pb-1">
+                  <i class="bar flex-1 rounded-t bg-ink/15" style="--h:38%"></i><i class="bar flex-1 rounded-t bg-ink/15" style="--h:52%"></i><i class="bar flex-1 rounded-t bg-ink/15" style="--h:46%"></i>
+                  <i class="bar flex-1 rounded-t bg-ink/15" style="--h:64%"></i><i class="bar flex-1 rounded-t bg-ink/15" style="--h:58%"></i><i class="bar flex-1 rounded-t bg-ink/15" style="--h:74%"></i>
+                  <i class="bar flex-1 rounded-t bg-ink/15" style="--h:69%"></i><i class="bar flex-1 rounded-t bg-olive" style="--h:92%"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tarjetas flotantes -->
+          <div class="float-card fc-1 bg-ink text-cream"><p class="font-display text-[clamp(22px,2.6vw,40px)] leading-none">Aa</p><p class="text-[10px] mt-2 text-cream/70" data-i18n="st.c1">Tipografía</p></div>
+          <div class="float-card fc-2 bg-olive text-cream"><div class="flex gap-1.5"><i class="w-4 h-4 rounded-full bg-[#E3C4BC]"></i><i class="w-4 h-4 rounded-full bg-[#8FA4B2]"></i><i class="w-4 h-4 rounded-full bg-[#2C3A49]"></i></div><p class="text-[10px] mt-2 text-cream/80" data-i18n="st.c2">Paleta</p></div>
+          <div class="float-card fc-3 glass"><svg viewBox="0 0 60 20" class="w-14 h-5"><path d="M2 16 C 18 16, 22 4, 40 4 S 58 4, 58 4" fill="none" stroke="#18181B" stroke-width="1.4"/></svg><p class="text-[10px] mt-1 text-inkSoft" data-i18n="st.c3">Movimiento</p></div>
+        </div>
+
+        <!-- Indicador de progreso vertical -->
+        <div class="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 flex-col items-center gap-3">
+          <span class="relative w-px h-28 bg-ink/15 overflow-hidden"><span id="storyFill" class="absolute inset-x-0 top-0 bg-olive" style="height:0%"></span></span>
+          <span class="story-dot" data-dot="0"></span><span class="story-dot" data-dot="1"></span><span class="story-dot" data-dot="2"></span>
+        </div>
+      </div>
+
+      <!-- Pasos de texto -->
+      <div class="lg:col-span-5 lg:col-start-1 lg:row-start-1 relative z-10 -mt-[10svh] lg:mt-0">
+        <p class="label text-inkSoft pt-10 lg:pt-28" data-i18n="spec.label">Especialidades</p>
+        <article class="story-step min-h-[70svh] lg:min-h-[88svh] flex flex-col justify-center" data-step="0">
+          <div class="step-text bg-cream/85 lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-0 rounded-[20px] p-5 lg:p-0 -mx-5 lg:mx-0">
+            <h3 class="font-display text-[2.4rem] md:text-5xl leading-[1.02]" data-i18n="spec.1.t">Diseño web editorial.</h3>
+            <p class="mt-5 text-[15px] leading-relaxed text-inkSoft max-w-md" data-i18n="spec.1.d"></p>
+          </div>
+        </article>
+        <article class="story-step min-h-[70svh] lg:min-h-[88svh] flex flex-col justify-center" data-step="1">
+          <div class="step-text bg-cream/85 lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-0 rounded-[20px] p-5 lg:p-0 -mx-5 lg:mx-0">
+            <h3 class="font-display text-[2.4rem] md:text-5xl leading-[1.02]" data-i18n="spec.2.t">Dirección de arte digital.</h3>
+            <p class="mt-5 text-[15px] leading-relaxed text-inkSoft max-w-md" data-i18n="spec.2.d"></p>
+          </div>
+        </article>
+        <article class="story-step min-h-[70svh] lg:min-h-[88svh] flex flex-col justify-center" data-step="2">
+          <div class="step-text bg-cream/85 lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-0 rounded-[20px] p-5 lg:p-0 -mx-5 lg:mx-0">
+            <h3 class="font-display text-[2.4rem] md:text-5xl leading-[1.02]" data-i18n="spec.3.t">Experiencias a medida.</h3>
+            <p class="mt-5 text-[15px] leading-relaxed text-inkSoft max-w-md" data-i18n="spec.3.d"></p>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="mt-10 mb-24 md:mb-32 bg-linen/60 border border-latte/40 rounded-[26px] px-6 md:px-10 pt-8 md:pt-10 pb-4" data-reveal>
+      <p class="label text-inkSoft" data-i18n="sectors.label">Rubros con los que trabajamos</p>
+      <ul class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-ink/15 font-display text-2xl md:text-[1.7rem]">
+        <li class="py-5 border-b border-ink/15 lg:border-b-0 lg:border-r lg:pr-6" data-i18n="sectors.1">Marcas &amp; Cosmética</li>
+        <li class="py-5 border-b border-ink/15 sm:pl-6 lg:border-b-0 lg:border-r lg:pr-6" data-i18n="sectors.2">Arquitectura &amp; Lifestyle</li>
+        <li class="py-5 border-b border-ink/15 sm:border-b-0 lg:pl-6 lg:border-r lg:pr-6" data-i18n="sectors.3">Gastronomía de autor</li>
+        <li class="py-5 sm:pl-6" data-i18n="sectors.4">Organizaciones públicas y privadas</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================
+     PROYECTOS — MUESTRA PROTEGIDA
+====================================================== -->
+<section id="proyectos" class="relative pb-24 md:pb-36 pt-4">
+  <div class="max-w-[1600px] mx-auto px-5 md:px-10">
+    <div class="grid grid-cols-12 gap-6 items-end">
+      <div class="col-span-12 lg:col-span-7">
+        <p class="label text-stone" data-reveal data-i18n="projects.label">Proyectos</p>
+        <div class="flex flex-wrap items-baseline gap-x-6 gap-y-2"><h2 class="font-display text-5xl md:text-[5rem] leading-[.95]  mt-6" data-reveal="mask"><span data-i18n="projects.t">Casos <em class="font-light text-olive">reales</em></span></h2><span class="label text-stone" data-reveal data-i18n="projects.some">Algunas muestras</span></div>
+      </div>
+    </div>
+    <div class="mt-14 flex flex-wrap items-center justify-between gap-6 border-b border-ink/15 pb-5" data-reveal>
+      <div class="flex flex-wrap gap-x-8 gap-y-3 label" id="filters" role="tablist"></div>
+    </div>
+    <div id="projectGrid" class="relative mt-14 grid grid-cols-1 lg:grid-cols-2 gap-x-10 gap-y-24"></div>
+
+  </div>
+</section>
+
+<!-- ======================================================
+     PROCESO
+====================================================== -->
+<section id="proceso" class="relative py-24 md:py-36 bg-sand/60 border-y border-ink/10">
+  <div class="max-w-[1600px] mx-auto px-5 md:px-10">
+    <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+      <div>
+        <p class="label text-stone" data-reveal data-i18n="process.label">Proceso</p>
+        <h2 class="font-display text-5xl md:text-7xl  mt-6" data-reveal="mask"><span data-i18n="process.t">Cinco escenas, <em class="font-light text-olive">un solo guion.</em></span></h2>
+      </div>
+    </div>
+    <div id="processWrap" class="relative mt-16 md:mt-24">
+      <div class="hidden lg:block absolute left-0 right-0 top-[7px] h-px bg-ink/15"><div class="rail-fill h-full bg-olive" id="railH"></div></div>
+      <div class="lg:hidden absolute left-[7px] top-2 bottom-2 w-px bg-ink/15"><div class="rail-fill-v w-full h-full bg-olive" id="railV"></div></div>
+      <ol class="relative grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-8" id="processList"></ol>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================
+     CIERRE
+====================================================== -->
+<section id="cierre" class="relative bg-sand/60 border-t border-ink/10">
+  <div class="max-w-[1600px] mx-auto px-5 md:px-10 pt-20 md:pt-24 pb-8">
+    <div class="grid grid-cols-12 gap-8 items-end">
+      <h2 class="col-span-12 lg:col-span-7 font-display text-[2.6rem] md:text-[4rem] leading-[.98] " data-reveal="mask"><span data-i18n="close.t">Iniciemos tu próximo proyecto.</span></h2>
+      <div class="col-span-12 md:col-span-8 lg:col-span-4 lg:col-start-9" data-reveal>
+        <p class="text-[15.5px] leading-[1.75] text-inkSoft" data-i18n="close.d">Contame qué tenés en mente. Definimos juntos la dirección, el alcance y los tiempos.</p>
+        <a href="#contacto" class="btn mt-7"><span data-i18n="close.cta">Volver al contacto</span> <span class="arrow"></span></a>
+      </div>
+    </div>
+    <p class="mt-16 md:mt-20 pt-8 border-t border-ink/15 font-serif hero-word text-ink select-none" aria-label="LUCstudio">LUC<em class="italic font-light">studio</em></p>
+  </div>
+</section>
+
+</main>
+
+<div id="toast" class="fixed bottom-6 left-1/2 z-[70] opacity-0 pointer-events-none nav-blur border border-ink/10 px-5 py-3 label text-ink whitespace-nowrap" style="transform:translate(-50%,16px)"></div>
+
+<!-- ======================================================
+     DATOS (editá todo desde acá)
+====================================================== -->
+<script>
+const CONFIG = {
+  email: 'lucstudioar@hotmail.com',
+  whatsapp: '5493854355000',
+  whatsappLabel: '+54 9 385 435 5000',
+  instagram: 'lucstudio.ar',
+};
+
+/* Textos en español e inglés. Las claves coinciden con data-i18n en el HTML. */
+const I18N = {
+  es: {
+    'nav.menu':'Menú', 'nav.studio':'Estudio', 'nav.process':'Proceso', 'nav.projects':'Proyectos', 'nav.contact':'Contacto',
+    'cta.start':'Iniciar Proyecto', 'cta.explore':'Explorar Proyectos',
+    'hero.l1':'No hacemos páginas.',
+    'hero.l2':'Construimos el lugar donde tu marca se vuelve inolvidable.',
+    'contact.label':'Contacto directo', 'contact.reply':'Respuesta en menos de 48 h',
+    'contact.title':'Tu marca merece<br>una escena propia: <em class="text-olive">Empecemos.</em>',
+    'contact.wa':'WhatsApp directo', 'contact.mail':'Escribir un email',
+    'spec.label':'Especialidades',
+    'st.url':'tumarca.com', 'st.type':'Sistema tipográfico a medida', 'st.s1.k':'Edición de marca', 'st.s1.t':'La revista de tu marca.', 'st.s2.t':'Una sola voz.',
+    'st.k1':'Visitas', 'st.k2':'Consultas', 'st.k3':'Conversión', 'st.c1':'Tipografía', 'st.c2':'Paleta', 'st.c3':'Movimiento',
+    'spec.1.t':'Diseño web editorial.',
+    'spec.1.d':'Sitios con la cadencia de una revista impresa: jerarquía tipográfica rigurosa, aire generoso y una narrativa que se descubre al ritmo del scroll.',
+    'spec.2.t':'Dirección de arte digital.',
+    'spec.2.d':'Paleta, tipografía, fotografía y movimiento decididos como un solo lenguaje. Cada pieza responde a un concepto, no a una plantilla.',
+    'spec.3.t':'Experiencias a medida.',
+    'spec.3.d':'Plataformas, tableros y productos digitales para marcas, estudios y organizaciones que necesitan que la información también se vea impecable.',
+    'sectors.label':'Rubros con los que trabajamos',
+    'sectors.1':'Marcas &amp; Cosmética', 'sectors.2':'Arquitectura &amp; Lifestyle', 'sectors.3':'Gastronomía de autor', 'sectors.4':'Organizaciones públicas y privadas',
+    'process.label':'Proceso', 'process.t':'Cinco escenas, un solo guion.',
+    'projects.label':'Proyectos', 'projects.t':'Casos reales.',
+    'projects.some':'Algunas muestras', 'projects.all':'Todos', 'projects.walk':'Recorrido · muestra', 'projects.lock':'Muestra protegida', 'projects.palette':'Paleta', 'projects.art':'Dirección de arte', 'projects.demo':'Solicitar Demo Completa',
+        'close.t':'Iniciemos tu próximo proyecto.',
+    'close.d':'Contame qué tenés en mente. Definimos juntos la dirección, el alcance y los tiempos.',
+    'close.cta':'Volver al contacto',
+    'topbar':['Studio ©2026', 'Web Design · Art Direction · Digital Experiences', 'AR — Remoto / Global'],
+    'msg.new.subject':'Nuevo proyecto con LUCSTUDIO', 'msg.new.body':'Hola, quiero contarte sobre un proyecto.',
+    'msg.demo.subject':'Solicitud de demo — ', 'msg.demo.body':'Hola, me gustaría ver la demo completa de ',
+    'msg.demo.ctx':'Demo solicitada — ', 'msg.toast':' — elegí WhatsApp o email',
+  },
+  en: {
+    'nav.menu':'Menu', 'nav.studio':'Studio', 'nav.process':'Process', 'nav.projects':'Projects', 'nav.contact':'Contact',
+    'cta.start':'Start a Project', 'cta.explore':'Explore Projects',
+    'hero.l1':'We don’t make web pages.',
+    'hero.l2':'We build the place where your brand becomes unforgettable.',
+    'contact.label':'Direct contact', 'contact.reply':'Reply within 48 h',
+    'contact.title':'Your brand deserves<br>a scene of its own: <em class="text-olive">Let’s begin.</em>',
+    'contact.wa':'WhatsApp', 'contact.mail':'Send an email',
+    'spec.label':'Specialties',
+    'st.url':'yourbrand.com', 'st.type':'Bespoke type system', 'st.s1.k':'Brand edition', 'st.s1.t':'Your brand’s own magazine.', 'st.s2.t':'One single voice.',
+    'st.k1':'Visits', 'st.k2':'Enquiries', 'st.k3':'Conversion', 'st.c1':'Typography', 'st.c2':'Palette', 'st.c3':'Motion',
+    'spec.1.t':'Editorial web design.',
+    'spec.1.d':'Websites with the cadence of a printed magazine: rigorous typographic hierarchy, generous white space and a story that unfolds as you scroll.',
+    'spec.2.t':'Digital art direction.',
+    'spec.2.d':'Palette, typography, photography and motion decided as a single language. Every piece answers to a concept, not a template.',
+    'spec.3.t':'Bespoke experiences.',
+    'spec.3.d':'Platforms, dashboards and digital products for brands, studios and organizations that need their information to look impeccable too.',
+    'sectors.label':'Industries we work with',
+    'sectors.1':'Brands &amp; Beauty', 'sectors.2':'Architecture &amp; Lifestyle', 'sectors.3':'Signature hospitality', 'sectors.4':'Public and private organizations',
+    'process.label':'Process', 'process.t':'Five scenes, one script.',
+    'projects.label':'Projects', 'projects.t':'Real cases.',
+    'projects.some':'A few samples', 'projects.all':'All', 'projects.walk':'Walkthrough · preview', 'projects.lock':'Protected preview', 'projects.palette':'Palette', 'projects.art':'Art direction', 'projects.demo':'Request Full Demo',
+        'close.t':'Let’s start your next project.',
+    'close.d':'Tell me what you have in mind. Together we’ll define the direction, the scope and the timeline.',
+    'close.cta':'Back to contact',
+    'topbar':['Studio ©2026', 'Web Design · Art Direction · Digital Experiences', 'AR — Remote / Global'],
+    'msg.new.subject':'New project with LUCSTUDIO', 'msg.new.body':'Hi, I’d like to tell you about a project.',
+    'msg.demo.subject':'Demo request — ', 'msg.demo.body':'Hi, I’d like to see the full demo of ',
+    'msg.demo.ctx':'Demo requested — ', 'msg.toast':' — choose WhatsApp or email',
+  },
+};
+
+const PROCESS = [
+  { t:{es:'Contacto', en:'Contact'},                d:{es:'Una primera conversación para entender la marca, el momento y la ambición del proyecto.', en:'A first conversation to understand the brand, its moment and the ambition of the project.'} },
+  { t:{es:'Estrategia', en:'Strategy'},             d:{es:'Objetivos, público, arquitectura de contenidos y el concepto que guiará cada decisión.', en:'Goals, audience, content architecture and the concept that will guide every decision.'} },
+  { t:{es:'Dirección Visual', en:'Visual Direction'}, d:{es:'Moodboard, paleta, sistema tipográfico y lenguaje de movimiento aprobados en conjunto.', en:'Moodboard, palette, type system and motion language, approved together.'} },
+  { t:{es:'Diseño Web', en:'Web Design'},           d:{es:'Diseño y desarrollo de cada escena, adaptada a computadora, tablet y celular.', en:'Design and build of every scene, adapted to desktop, tablet and mobile.'} },
+  { t:{es:'Entrega', en:'Delivery'},                d:{es:'Publicación, ajustes finos y una guía para que la marca siga creciendo con coherencia.', en:'Launch, fine-tuning and a guide so the brand keeps growing coherently.'} },
+];
+
+/* Casos reales. Para sumar uno: copiá un bloque, cambiá los textos y la imagen del recorrido (captura larga, sin logos). */
+const PROJECTS = [
+  {
+    id:'alba', name:'Alba Café', year:'2026', real:true,
+    category:{ es:'Gastronomía & Café', en:'Food & Coffee' },
+    status:{ es:'Caso real', en:'Real case' },
+    kind:{ es:'Rediseño de tienda online', en:'Online store redesign' },
+    art:{ es:'Serif condensada en mayúsculas con cursivas sobre fondo tiza, y granos de café en movimiento en la portada. Cada café se presenta con el color real de su empaque, y un video de barra muestra cómo se arma cada vaso.',
+          en:'Condensed uppercase serif with italics on a chalk background, and coffee beans in motion on the cover. Each coffee is shown in the real colour of its packaging, and a bar video shows how every cup is built.' },
+    palette:['#F5F3EF', '#EAE6DF', '#C07944', '#141414'],
+    video:'alba.mp4', poster:'alba.webp',
+  },
+  {
+    id:'quantum', name:'Quantum', year:'2026', real:false,
+    category:{ es:'Servicios profesionales', en:'Professional services' },
+    status:{ es:'Propuesta de rediseño', en:'Redesign proposal' },
+    kind:{ es:'Home para estudio contable y jurídico', en:'Homepage for an accounting & law firm' },
+    art:{ es:'Grotesca precisa con cifras tabulares, azul noche y petróleo tomados de la marca. Una portada directa y un tablero interactivo con datos de demostración convierten el servicio en números claros para cada rubro.',
+          en:'A precise grotesque with tabular figures, night blue and petrol taken from the brand. A direct cover and an interactive dashboard with demo data turn the service into clear numbers for each industry.' },
+    palette:['#F4F6F8', '#8AADBA', '#0F5866', '#09131F'],
+    video:'quantum.mp4', poster:'quantum.webp',
+  },
+];
+</script>
+
+<!-- ======================================================
+     PRESENTACIÓN / INTERACCIÓN
+====================================================== -->
+<script>
+(() => {
+  const $  = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+  const isTouch = matchMedia('(hover: none)').matches;
+  const reduce  = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let lang = 'es';
+  try { const saved = localStorage.getItem('lucstudio-lang'); if (saved === 'en' || saved === 'es') lang = saved; } catch (e) {}
+  const t = (k) => I18N[lang][k] ?? I18N.es[k] ?? '';
+  let demoProject = null;
+
+  /* ---------- Barra superior ---------- */
+  let tbIndex = 0;
+  setInterval(() => {
+    const items = $$('#topbar .tb-item'); if (!items.length) return;
+    const cur = items[tbIndex]; cur.classList.remove('on'); cur.classList.add('out');
+    setTimeout(() => cur.classList.remove('out'), 900);
+    tbIndex = (tbIndex + 1) % items.length; items[tbIndex].classList.add('on');
+  }, 3400);
+  const renderTopbar = () => {
+    $('#topbar').innerHTML = t('topbar').map((x, i) => `<span class="tb-item ${i === tbIndex ? 'on' : ''}"><i></i>${x}</span>`).join('');
+  };
+
+  /* ---------- Contacto ---------- */
+  const links = { ig:`https://instagram.com/${CONFIG.instagram}` };
+  const setContact = () => {
+    const subject = demoProject ? t('msg.demo.subject') + demoProject : t('msg.new.subject');
+    const body    = demoProject ? t('msg.demo.body') + demoProject + '.' : t('msg.new.body');
+    links.mail = `mailto:${CONFIG.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    links.wa   = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(body)}`;
+    $$('[data-link]').forEach(a => a.href = links[a.dataset.link]);
+    const c = $('#demoContext');
+    if (demoProject) { c.textContent = t('msg.demo.ctx') + demoProject; c.classList.remove('hidden'); }
+  };
+  $$('[data-config]').forEach(el => { const k = el.dataset.config; el.textContent = k === 'instagramLabel' ? '@' + CONFIG.instagram : CONFIG[k]; });
+
+  /* ---------- Proceso ---------- */
+  const renderProcess = () => {
+    $('#processList').innerHTML = PROCESS.map(p => `
+      <li class="step relative pl-10 lg:pl-0">
+        <span class="step-dot absolute left-0 top-0 lg:static block w-[15px] h-[15px] rounded-full border border-ink/40 bg-cream"></span>
+        <div class="step-body lg:mt-8">
+          <h3 class="font-display text-3xl md:text-4xl  -mt-2 lg:mt-0">${p.t[lang]}</h3>
+          <p class="mt-3 text-[14px] leading-relaxed text-inkSoft max-w-sm lg:max-w-[15rem]">${p.d[lang]}</p>
+        </div>
+      </li>`).join('');
+  };
+
+  /* ---------- Proyectos ---------- */
+  const grid = $('#projectGrid'), filters = $('#filters');
+  let activeFilter = 'all';
+  const card = (p, i) => `
+    <article class="project ${i % 2 ? 'lg:mt-32' : ''}" data-category="${p.category.es}">
+      <div class="device">
+        <div class="flex items-center gap-1.5 px-1 pb-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-white/20"></span><span class="w-1.5 h-1.5 rounded-full bg-white/20"></span><span class="w-1.5 h-1.5 rounded-full bg-white/20"></span>
+          <span class="ml-auto label !text-[8.5px] text-white/35">${t('projects.walk')}</span>
+        </div>
+        <div class="screen ${p.video ? '!cursor-default' : ''}" ${p.video ? '' : 'data-screen'} oncontextmenu="return false" ondragstart="return false">
+          ${p.video
+            ? `<img class="absolute inset-0 w-full h-full object-cover object-top select-none" src="${p.poster}" alt="" draggable="false" decoding="async"><video class="absolute inset-0 w-full h-full object-cover object-top opacity-0 transition-opacity duration-300" data-video="${p.id}" muted loop playsinline autoplay preload="auto" disablepictureinpicture controlslist="nodownload"></video>`
+            : `<div class="walk" style="background-image:url('${p.media}')"></div><div class="walk-bar"><i></i></div>`}
+          <div class="shield"></div>
+          <div class="lock-tag label !text-[8.5px] text-ink">${t('projects.lock')}</div>
+        </div>
+      </div>
+      <div class="mt-8 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p class="label text-stone">${p.category[lang]}</p>
+          <h3 class="font-display text-4xl md:text-5xl  mt-3">${p.name}</h3>
+          <p class="font-display italic text-[1.25rem] text-inkSoft mt-1">${p.kind[lang]}</p>
+        </div>
+        <div class="text-left sm:text-right">
+          <span class="label inline-block px-2.5 py-1.5 ${p.real ? 'bg-olive text-cream' : 'bg-linen text-ink'}">${p.status[lang]}</span>
+          <p class="label text-stone mt-3 tnum">${p.year}</p>
+        </div>
+      </div>
+      <div class="mt-6 pt-6 border-t border-ink/15 grid grid-cols-12 gap-6">
+        <div class="col-span-12 sm:col-span-4">
+          <p class="label text-stone">${t('projects.palette')}</p>
+          <div class="mt-3 flex gap-2">${p.palette.map(c => `<span class="swatch" style="background:${c}" title="${c}"></span>`).join('')}</div>
+          <p class="mt-2 font-mono text-[10px] text-stone tracking-wider tnum">${p.palette.join(' · ')}</p>
+        </div>
+        <div class="col-span-12 sm:col-span-8">
+          <p class="label text-stone">${t('projects.art')}</p>
+          <p class="mt-3 text-[14.5px] leading-relaxed text-inkSoft">${p.art[lang]}</p>
+        </div>
+      </div>
+      <a href="#contacto" data-demo="${p.name}" class="btn mt-8 w-full sm:w-auto justify-between">${t('projects.demo')} <span class="arrow"></span></a>
+    </article>`;
+
+  const bindScreens = () => $$('[data-screen]', grid).forEach(screen => {
+    const walk = $('.walk', screen), bar = $('.walk-bar i', screen);
+    let manual = false;
+    const sync = () => { if (manual || !screen.isConnected) return;
+      bar.style.setProperty('--wp', ((parseFloat(getComputedStyle(walk).backgroundPositionY) || 0) * .78) + '%'); requestAnimationFrame(sync); };
+    requestAnimationFrame(sync);
+    if (isTouch) return;
+    screen.addEventListener('pointermove', e => {
+      const r = screen.getBoundingClientRect();
+      const pct = Math.min(100, Math.max(0, ((e.clientY - r.top) / r.height - .1) / .8 * 100));
+      manual = true; walk.style.animation = 'none'; walk.style.transition = 'background-position .5s cubic-bezier(.16,1,.3,1)';
+      walk.style.backgroundPosition = `50% ${pct}%`; bar.style.setProperty('--wp', (pct * .78) + '%');
+    });
+    screen.addEventListener('pointerleave', () => { manual = false; walk.style.animation = ''; walk.style.transition = ''; requestAnimationFrame(sync); });
+  });
+
+  /* Videos de muestra: se convierten a Blob (compatibles con Safari) y se reproducen solos al estar en pantalla */
+  const blobCache = {};
+  const toBlobURL = (dataURI) => {
+    if (blobCache[dataURI]) return blobCache[dataURI];
+    const [head, b64] = dataURI.split(',');
+    const bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return (blobCache[dataURI] = URL.createObjectURL(new Blob([bytes], { type: head.slice(5).split(';')[0] })));
+  };
+  const vio = new IntersectionObserver(en => en.forEach(x => {
+    const v = x.target;
+    if (x.isIntersecting) { const pr = v.play(); if (pr) pr.catch(() => {}); } else v.pause();
+  }), { threshold: .15 });
+  const bindVideos = () => $$('video[data-video]', grid).forEach(v => {
+    const p = PROJECTS.find(q => q.id === v.dataset.video);
+    v.muted = true; v.defaultMuted = true; v.playsInline = true; v.loop = true;
+    v.src = p.video.startsWith('data:') ? toBlobURL(p.video) : p.video;
+    v.addEventListener('loadeddata', () => { const pr = v.play(); if (pr) pr.catch(() => {}); }, { once:true });
+    v.addEventListener('playing', () => { v.style.opacity = 1; });
+    vio.observe(v);
+  });
+
+  const applyFilter = (animate) => {
+    let idx = 0;
+    $$('.project', grid).forEach(c => {
+      const show = activeFilter === 'all' || c.dataset.category === activeFilter;
+      if (!animate) { c.classList.toggle('is-hidden', !show); if (show) c.classList.toggle('lg:mt-32', idx++ % 2 === 1); return; }
+      c.classList.add('is-hidden');
+      if (show) { c.classList.toggle('lg:mt-32', idx % 2 === 1); const d = idx++ * 90; setTimeout(() => c.classList.remove('is-hidden'), 220 + d); }
+    });
+  };
+  const renderProjects = () => {
+    grid.innerHTML = PROJECTS.map(card).join('');
+    const cats = [...new Map(PROJECTS.map(p => [p.category.es, p.category[lang]])).entries()];
+    filters.innerHTML = [['all', t('projects.all')], ...cats].map(([k, label]) =>
+      `<button class="filter-btn ${k === activeFilter ? 'active' : ''}" data-filter="${k}" role="tab">${label}</button>`).join('');
+    bindScreens(); bindVideos(); applyFilter(false);
+  };
+  filters.addEventListener('click', e => {
+    const btn = e.target.closest('[data-filter]'); if (!btn) return;
+    activeFilter = btn.dataset.filter;
+    $$('.filter-btn', filters).forEach(b => b.classList.toggle('active', b === btn));
+    applyFilter(true);
+  });
+  grid.addEventListener('click', e => {
+    const a = e.target.closest('[data-demo]'); if (!a) return;
+    demoProject = a.dataset.demo; setContact(); toast(demoProject + t('msg.toast'));
+  });
+
+  let tt;
+  function toast(msg){ const el = $('#toast'); el.textContent = msg; el.style.opacity = 1; el.style.transform = 'translate(-50%,0)';
+    clearTimeout(tt); tt = setTimeout(() => { el.style.opacity = 0; el.style.transform = 'translate(-50%,16px)'; }, 3200); }
+
+  /* ---------- Revelado al scrollear ---------- */
+  $$('[data-reveal="mask"]').forEach(el => { el.innerHTML = `<span class="mask-inner">${el.innerHTML}</span>`; });
+  const io = new IntersectionObserver(en => en.forEach(x => { if (x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target); } }),
+    { threshold: .12, rootMargin: '0px 0px -6% 0px' });
+  $$('[data-reveal]').forEach(el => io.observe(el));
+
+  /* ---------- Scroll ---------- */
+  const par = $$('[data-parallax]'), drift = $$('[data-drift]'), header = $('#header'), nav = $('#nav'), prog = $('#progress');
+  const pw = $('#processWrap'), railH = $('#railH'), railV = $('#railV');
+  const navLinks = $$('#nav a.link-u'), sections = ['estudio','proyectos','proceso'].map(id => document.getElementById(id));
+  const story = $('#story'), stage = $('#stage'), steps = $$('.story-step');
+  let lastY = scrollY, ticking = false;
+
+  function onScroll(){
+    const y = scrollY, vh = innerHeight, vel = y - lastY;
+    if (!reduce && y < vh * 1.3) par.forEach(el => el.style.transform = `translate3d(0, ${y * parseFloat(el.dataset.parallax)}px, 0)`);
+    if (!reduce) drift.forEach(el => { const r = el.getBoundingClientRect(); el.style.transform = `translate3d(0, ${(r.top + r.height / 2 - vh / 2) * parseFloat(el.dataset.drift)}px, 0)`; });
+    const solid = y > 30;
+    nav.classList.toggle('nav-blur', solid); nav.classList.toggle('border-ink/10', solid);
+    header.classList.toggle('hide', vel > 0 && y > 500 && $('#mobileMenu').classList.contains('hidden'));
+    prog.style.transform = `scaleX(${y / Math.max(1, document.documentElement.scrollHeight - vh)})`;
+
+    const r = pw.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (vh * .78 - r.top) / (r.height + vh * .2)));
+    railH.style.setProperty('--p', p); railV.style.setProperty('--p', p);
+    $$('.step').forEach((s, i, all) => s.classList.toggle('on', p >= (i / all.length) + .02));
+
+    if (story) {
+      const sr = story.getBoundingClientRect();
+      const sp = Math.min(1, Math.max(0, (vh * .5 - sr.top) / Math.max(1, sr.height - vh * .4)));
+      stage.style.setProperty('--p', sp.toFixed(3));
+      $('#storyFill').style.height = (sp * 100) + '%';
+      let act = 0;
+      steps.forEach((st, i) => { const r2 = st.getBoundingClientRect(); if (r2.top < vh * .6) act = i; });
+      stage.dataset.step = act;
+      steps.forEach((st, i) => st.classList.toggle('on', i === act));
+      $$('.story-dot').forEach((d, i) => d.classList.toggle('on', i <= act));
+    }
+
+    let current = null;
+    sections.forEach(s => { if (s.getBoundingClientRect().top < vh * .45) current = s.id; });
+    navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+
+    lastY = y; ticking = false;
+  }
+  addEventListener('scroll', () => { if (!ticking){ requestAnimationFrame(onScroll); ticking = true; } }, { passive:true });
+  addEventListener('resize', onScroll);
+
+  /* ---------- Idioma ---------- */
+  const setLang = (l) => {
+    lang = l; document.documentElement.lang = l;
+    try { localStorage.setItem('lucstudio-lang', l); } catch (e) {}
+    $$('[data-i18n]').forEach(el => { const v = t(el.dataset.i18n); if (v) el.innerHTML = v; });
+    $$('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+    renderTopbar(); renderProcess(); renderProjects(); setContact(); onScroll();
+  };
+  $$('.lang-btn').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+  /* ---------- Menú móvil ---------- */
+  const menu = $('#mobileMenu'), mb = $('#menuBtn');
+  mb.addEventListener('click', () => { const open = !menu.classList.toggle('hidden'); mb.setAttribute('aria-expanded', open); });
+  $$('a', menu).forEach(a => a.addEventListener('click', () => { menu.classList.add('hidden'); mb.setAttribute('aria-expanded', false); }));
+
+  setLang(lang);
+  requestAnimationFrame(() => setTimeout(() => document.body.classList.add('is-loaded'), 80));
+})();
+</script>
+</body>
+</html>
