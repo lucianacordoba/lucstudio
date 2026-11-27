@@ -415,7 +415,7 @@
     <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
       <div>
         <p class="label text-stone" data-reveal data-i18n="process.label">Proceso</p>
-        <h2 class="font-display text-5xl md:text-7xl  mt-6" data-reveal="mask"><span data-i18n="process.t">Cinco escenas, <em class="font-light text-olive">un solo guion.</em></span></h2>
+        <h2 class="font-display text-5xl md:text-7xl  mt-6" data-reveal="mask"><span data-i18n="process.t">Cinco escenas, <em class="font-light text-olive">un solo guión.</em></span></h2>
       </div>
     </div>
     <div id="processWrap" class="relative mt-16 md:mt-24">
@@ -478,7 +478,7 @@ const I18N = {
     'spec.3.d':'Plataformas, tableros y productos digitales para marcas, estudios y organizaciones que necesitan que la información también se vea impecable.',
     'sectors.label':'Rubros con los que trabajamos',
     'sectors.1':'Marcas &amp; Cosmética', 'sectors.2':'Arquitectura &amp; Lifestyle', 'sectors.3':'Gastronomía de autor', 'sectors.4':'Organizaciones públicas y privadas',
-    'process.label':'Proceso', 'process.t':'Cinco escenas, un solo guion.',
+    'process.label':'Proceso', 'process.t':'Cinco escenas, un solo guión.',
     'projects.label':'Proyectos', 'projects.t':'Casos reales.',
     'projects.some':'Algunas muestras', 'projects.all':'Todos', 'projects.walk':'Recorrido · muestra', 'projects.lock':'Muestra protegida', 'projects.palette':'Paleta', 'projects.art':'Dirección de arte', 'projects.demo':'Solicitar Demo Completa',
         'close.t':'Iniciemos tu próximo proyecto.',
@@ -618,7 +618,7 @@ const PROJECTS = [
         </div>
         <div class="screen ${p.video ? '!cursor-default' : ''}" ${p.video ? '' : 'data-screen'} oncontextmenu="return false" ondragstart="return false">
           ${p.video
-            ? `<img class="absolute inset-0 w-full h-full object-cover object-top select-none" src="${p.poster}" alt="" draggable="false" decoding="async"><video class="absolute inset-0 w-full h-full object-cover object-top opacity-0 transition-opacity duration-300" data-video="${p.id}" muted loop playsinline autoplay preload="auto" disablepictureinpicture controlslist="nodownload"></video>`
+            ? `<img class="absolute inset-0 w-full h-full object-cover object-top select-none" src="${p.poster}" alt="" draggable="false" decoding="async"><video class="absolute inset-0 w-full h-full object-cover object-top opacity-0 transition-opacity duration-300" data-video="${p.id}" muted loop playsinline preload="auto" disablepictureinpicture controlslist="nodownload"></video>`
             : `<div class="walk" style="background-image:url('${p.media}')"></div><div class="walk-bar"><i></i></div>`}
           <div class="shield"></div>
           <div class="lock-tag label !text-[8.5px] text-ink">${t('projects.lock')}</div>
@@ -676,13 +676,12 @@ const PROJECTS = [
   };
   const vio = new IntersectionObserver(en => en.forEach(x => {
     const v = x.target;
-    if (x.isIntersecting) { const pr = v.play(); if (pr) pr.catch(() => {}); } else v.pause();
+    if (x.isIntersecting) { try { v.currentTime = 0; } catch (e) {} const pr = v.play(); if (pr) pr.catch(() => {}); } else { v.pause(); v.style.opacity = 0; }
   }), { threshold: .15 });
   const bindVideos = () => $$('video[data-video]', grid).forEach(v => {
     const p = PROJECTS.find(q => q.id === v.dataset.video);
     v.muted = true; v.defaultMuted = true; v.playsInline = true; v.loop = true;
     v.src = p.video.startsWith('data:') ? toBlobURL(p.video) : p.video;
-    v.addEventListener('loadeddata', () => { const pr = v.play(); if (pr) pr.catch(() => {}); }, { once:true });
     v.addEventListener('playing', () => { v.style.opacity = 1; });
     vio.observe(v);
   });
