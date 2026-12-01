@@ -155,7 +155,7 @@ const S={
    {a:'doc',m:6,q:{es:['Dato dudoso en un ticket','Ticket de combustible de Juan P.: el CUIT no se lee bien. Revisá antes de cargarlo.'],en:['Unclear field on a receipt','Fuel receipt from Juan P.: the tax ID is hard to read. Check before entry.']},t:{es:'Leyó un ticket de combustible enviado por WhatsApp.',en:'Read a fuel receipt sent over WhatsApp.'}},
    {a:'cob',m:10,money:3720000,t:{es:'Registró el pago de Agro Pampa por $3.720.000 y frenó sus avisos.',en:'Recorded Agro Pampa’s $3,720,000 payment and stopped its reminders.'}},
    {a:'rec',m:7,q:{es:['Respuesta nueva para revisar','Consulta por precios mayoristas de Metalúrgica Sur. Respuesta propuesta lista.'],en:['New reply to review','Wholesale pricing question from Metalúrgica Sur. Draft reply ready.']},t:{es:'Recibió una consulta nueva por precios mayoristas.',en:'Received a new wholesale pricing question.'}},
-   {a:'doc',m:8,t:{es:'Cruzó 46 movimientos del banco con facturas: 44 coinciden.',en:'Matched 46 bank transactions with invoices: 44 match.'}},
+   {a:'doc',m:8,t:{es:'Concilió el extracto del banco con las facturas: 44 de 46 movimientos coinciden.',en:'Reconciled the bank statement with invoices: 44 of 46 transactions match.'}},
    {a:'cob',m:10,money:2450000,t:{es:'Registró el pago de Grupo Talar por $2.450.000.',en:'Recorded Grupo Talar’s $2,450,000 payment.'}},
    {a:'rep',m:45,t:{es:'Armó el resumen del día para la dirección.',en:'Wrote the daily summary for management.'}}],
   summary:{es:(k)=>`Hoy el equipo resolvió ${k.tasks} tareas y ahorró ${k.hours} horas. Se cobraron ${k.extra}. ${k.wait===1?'Queda 1 decisión esperando':'Quedan '+k.wait+' decisiones esperando'} tu aprobación; lo más urgente son los recordatorios de cobro.`,
