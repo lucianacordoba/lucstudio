@@ -15,7 +15,7 @@
    PICTURE: un panel en vivo que trabaja en el hero; al scrollear, el mismo panel recorre entradas, empleados, aprobación y tablero.
    COLOUR and TYPE: tinta #18181B para el primer impacto, crema y arena debajo, oliva como único acento de estado; Newsreader + Instrument Sans.
    LAYOUT: hero oscuro a todo ancho, banda de confianza, recorrido con escenario fijo, catálogo editorial, tableros, web, método, contacto. */
-:root{--ink:#18181B;--ink2:#232326;--cream:#F3EFEA;--sand:#E8E2D9;--linen:#DCCFBF;--stone:rgba(243,239,234,.62);--olive:#7C6CF2;--oliveL:#9B8CFF;--mint:#6EE7C2;--sky:#7FB2FF;--coral:#FF8A7A;--bg:#141416;--bg2:#18181B;--bg3:#1B1B1E;--surf:rgba(243,239,234,.05);--surf2:rgba(243,239,234,.09);
+:root{--ink:#18181B;--ink2:#232326;--cream:#F3EFEA;--sand:#E8E2D9;--linen:#DCCFBF;--stone:rgba(243,239,234,.62);--olive:#6A45FF;--oliveL:#8566FF;--mint:#14D99A;--sky:#3D8BFF;--coral:#FF5A4E;--bg:#141416;--bg2:#18181B;--bg3:#1B1B1E;--surf:rgba(243,239,234,.05);--surf2:rgba(243,239,234,.09);
 --line:rgba(243,239,234,.12);--lineD:rgba(243,239,234,.12);--ease:cubic-bezier(.16,1,.3,1)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:80px}
@@ -60,7 +60,7 @@ header.solid .logo i{color:var(--oliveL)}
 
 /* Hero */
 .hero{background:var(--bg2);color:var(--cream);position:relative;overflow:hidden;padding:clamp(120px,14vw,168px) 0 clamp(64px,8vw,104px)}
-.hero::before{content:"";position:absolute;width:70vw;height:70vw;right:-20vw;top:-24vw;border-radius:50%;background:radial-gradient(closest-side,rgba(124,108,242,.28),transparent);pointer-events:none}
+.hero::before{content:"";position:absolute;width:70vw;height:70vw;right:-20vw;top:-24vw;border-radius:50%;background:radial-gradient(closest-side,rgba(106,69,255,.34),transparent);pointer-events:none}
 .hero::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:var(--lineD)}
 .heroGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,5vw,72px);align-items:center;position:relative}
 .hero h1{font-size:clamp(44px,6.4vw,84px);line-height:.98;font-weight:300;letter-spacing:-.035em}
@@ -79,13 +79,13 @@ header.solid .logo i{color:var(--oliveL)}
 .panel{position:relative;background:rgba(243,239,234,.06);border:1px solid var(--lineD);border-top-color:rgba(243,239,234,.22);border-radius:26px;padding:18px;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 60px 90px -40px rgba(0,0,0,.7),0 20px 30px -20px rgba(0,0,0,.5)}
 .pTop{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 14px;border-bottom:1px solid var(--lineD);font-size:13px;color:rgba(243,239,234,.6)}
 .live{display:flex;align-items:center;gap:8px;color:var(--cream)}
-.live i{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(110,231,194,.2);animation:pulse 1.6s infinite}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(20,217,154,.25);animation:pulse 1.6s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 8px transparent}}
 .pKpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
 .pK{background:rgba(243,239,234,.06);border-radius:14px;padding:12px 14px}
 .pK small{display:block;font-size:12px;color:rgba(243,239,234,.55)}
 .pK b{display:block;font-size:clamp(20px,2vw,26px);font-weight:500;margin-top:2px}
-.pK.hi{background:var(--oliveL);color:var(--ink)}.pK.hi small{color:rgba(20,20,22,.7)}
+.pK.hi{background:var(--olive);color:#fff}.pK.hi small{color:rgba(255,255,255,.8)}
 .pFeed{list-style:none;margin:0;padding:0;height:208px;overflow:hidden;display:grid;align-content:start;gap:2px}
 .pFeed li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:9px 4px;border-bottom:1px solid var(--lineD);font-size:14px;animation:in .6s var(--ease) both}
 .pFeed time{color:rgba(243,239,234,.45);font-size:13px}
@@ -124,7 +124,7 @@ header.solid .logo i{color:var(--oliveL)}
 .lane{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:12px;align-items:center;font-size:14px}
 .lane b{font-weight:600}
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chips span{background:var(--surf);border-radius:999px;padding:5px 11px;font-size:12.5px;color:var(--stone)}
-.chips span.on{background:var(--oliveL);color:var(--ink)}
+.chips span.on{background:var(--olive);color:#fff}
 .bigApprove{margin-top:6px;border:1px solid var(--line);border-radius:20px;padding:20px;background:var(--surf)}
 .bigApprove b{font-size:17px;display:block}.bigApprove p{color:var(--stone);margin:6px 0 16px;font-size:14.5px}
 .bars{display:grid;gap:14px;margin-top:6px}
@@ -135,7 +135,7 @@ header.solid .logo i{color:var(--oliveL)}
 .bar .num{text-align:right}
 .miniK{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}
 .miniK div{background:var(--surf);border-radius:14px;padding:12px 14px}.miniK small{color:var(--stone);font-size:12.5px;display:block}.miniK b{font-size:26px;font-weight:500}
-.miniK div:first-child{background:var(--oliveL);color:var(--ink)}.miniK div:first-child small{color:rgba(20,20,22,.7)}
+.miniK div:first-child{background:var(--olive);color:#fff}.miniK div:first-child small{color:rgba(255,255,255,.8)}
 
 /* Catalog */
 .cat{margin-top:48px;border-top:1px solid var(--line)}
@@ -145,7 +145,7 @@ header.solid .logo i{color:var(--oliveL)}
 .agent p{margin:0;color:var(--stone)}
 .agent small{font-size:14px;color:var(--cream)}
 .agent small::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mint);margin-right:8px;vertical-align:middle}
-.first{display:inline-block;font:500 12.5px "Instrument Sans";background:var(--oliveL);color:var(--ink);border-radius:999px;padding:2px 10px;margin-left:10px;vertical-align:middle;letter-spacing:0}
+.first{display:inline-block;font:500 12.5px "Instrument Sans";background:var(--olive);color:#fff;border-radius:999px;padding:2px 10px;margin-left:10px;vertical-align:middle;letter-spacing:0}
 
 /* Dashboards + web */
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center}
@@ -326,7 +326,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
       <div class="big num">41,2 h</div>
       <div style="font-size:14px;color:rgba(243,239,234,.6)" data-i18n="dash.big"></div>
       <svg viewBox="0 0 400 160" preserveAspectRatio="none" aria-hidden="true">
-        <defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9B8CFF" stop-opacity=".40"/><stop offset="1" stop-color="#9B8CFF" stop-opacity="0"/></linearGradient><linearGradient id="st" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9B8CFF"/><stop offset="1" stop-color="#6EE7C2"/></linearGradient></defs>
+        <defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6A45FF" stop-opacity=".45"/><stop offset="1" stop-color="#6A45FF" stop-opacity="0"/></linearGradient><linearGradient id="st" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8566FF"/><stop offset="1" stop-color="#14D99A"/></linearGradient></defs>
         <path d="M0 140 C40 136 60 128 90 122 S150 104 180 100 S240 80 270 66 S340 34 400 18 L400 160 L0 160Z" fill="url(#gr)"/>
         <path d="M0 140 C40 136 60 128 90 122 S150 104 180 100 S240 80 270 66 S340 34 400 18" fill="none" stroke="url(#st)" stroke-width="2.4" vector-effect="non-scaling-stroke"/>
       </svg>
