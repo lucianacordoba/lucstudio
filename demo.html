@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delega — panel de demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sereno, operativo, confiable: un tablero que un dueño de empresa entiende en un segundo.
+   IDEA: la sala de control de un equipo: cada empleado de IA en su puesto, la persona aprueba.
+   PICTURE: el panel mismo, trabajando en vivo (actividad, cola de aprobación, horas ahorradas).
+   COLOUR and TYPE: crema y tinta, oliva como único acento de estado; Newsreader para títulos, Instrument Sans para la interfaz.
+   LAYOUT: barra superior, cifras clave, tres columnas (empleados, actividad, aprobar), rendimiento abajo. */
+:root{color-scheme:dark;
+--bg:light-dark(#F3EFEA,#131315);--panel:light-dark(#FBF9F6,#1C1C1F);--sand:light-dark(#E8E2D9,#26262A);
+--ink:light-dark(#18181B,#EDE9E3);--muted:light-dark(#5E5B55,#A39F97);--line:light-dark(rgba(24,24,27,.10),rgba(237,233,227,.10));
+--olive:light-dark(#6A5AE0,#9B8CFF);--oliveSoft:light-dark(rgba(106,90,224,.12),rgba(155,140,255,.18));--warn:light-dark(#C2463A,#FF8A7A);--mint:light-dark(#1E9E78,#6EE7C2);--sky:light-dark(#3B74D6,#7FB2FF)}
+:root[data-theme]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--olive);outline-offset:2px}
+.serif{font-family:"Newsreader",Georgia,serif}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1280px;margin:0 auto;padding:0 max(3vw,14px)}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:12px}
+.logo{font:500 26px/1 "Newsreader",serif;letter-spacing:-.02em}.logo i{color:var(--olive);font-style:normal}
+.client{color:var(--muted);font-size:14px}
+.grow{flex:1}
+.seg{display:inline-flex;background:var(--sand);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;border-radius:999px;padding:8px 14px;min-height:38px;font-size:14px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--olive);color:#141416}
+.intro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end;padding-block:28px 18px}
+h1{font:400 clamp(30px,4vw,46px)/1.05 "Newsreader",serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.lead{color:var(--muted);margin:0;max-width:52ch}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.kpi small{color:var(--muted);font-size:13px;display:block}
+.kpi b{font:500 clamp(24px,2.6vw,32px)/1.15 "Instrument Sans",sans-serif;font-variant-numeric:tabular-nums;display:block;margin-top:6px}
+.kpi.hi{background:var(--olive);color:#141416}.kpi.hi small{color:rgba(20,20,22,.7)}
+.grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr) minmax(0,1.1fr);gap:12px;margin-top:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 18px 40px -28px rgba(0,0,0,.35)}
+.card h2{font:500 20px/1.2 "Newsreader",serif;margin:0 0 4px}
+.card .sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+.agents{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.agent{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--bg)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted);opacity:.5}
+.dot.on{background:var(--mint);opacity:1;box-shadow:0 0 0 4px color-mix(in srgb,var(--mint) 22%,transparent);animation:pulse 1.6s infinite}
+.dot.wait{background:var(--warn);opacity:1}
+@keyframes pulse{50%{box-shadow:0 0 0 7px transparent}}
+.agent b{font-weight:600;font-size:14px;display:block}.agent span{color:var(--muted);font-size:12.5px}
+.agent .c{font-size:13px;color:var(--muted)}
+.feed{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:430px;overflow:auto}
+.feed li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);animation:in .45s ease both}
+.feed time{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.feed .who{font-size:12.5px;color:var(--olive);font-weight:600}
+.tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;margin-left:6px;background:var(--oliveSoft);color:var(--olive)}
+.tag.w{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}}
+.queue{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.q{border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--bg);animation:in .45s ease both}
+.q b{display:block;font-size:14px;font-weight:600}.q p{margin:4px 0 10px;color:var(--muted);font-size:13.5px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.pill{border-radius:999px;padding:9px 16px;min-height:40px;font-size:14px;border:1px solid var(--line);background:transparent}
+.pill.dark{background:var(--olive);color:#141416;border-color:var(--olive);font-weight:500}
+.empty{color:var(--muted);font-size:14px;padding:18px 4px;text-align:center}
+.lower{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;margin:12px 0 18px}
+.rows{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;font-size:14px}
+.track{height:10px;background:var(--sand);border-radius:99px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--olive);border-radius:99px;transition:width .6s ease}
+.row .num{text-align:right}
+.summary{font:400 19px/1.45 "Newsreader",serif;margin:0}
+.foot{color:var(--muted);font-size:13px;padding:6px 0 30px;display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid .card:nth-child(2){grid-column:1/-1;order:3}.lower{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.intro{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:minmax(0,1fr)}.grid .card:nth-child(2){order:0}.row{grid-template-columns:minmax(0,7em) minmax(0,1fr) 4em}.client{width:100%;order:3}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="logo">delega<i>.</i></div>
+  <div class="client" id="client"></div>
+  <div class="grow"></div>
+  <div class="seg" role="group" aria-label="Escenario" id="scen">
+    <button type="button" data-s="pyme" aria-pressed="true" id="sPyme">Pyme</button>
+    <button type="button" data-s="saas" aria-pressed="false" id="sSaas">Software</button>
+  </div>
+  <div class="seg" role="group" aria-label="Idioma" id="lang">
+    <button type="button" data-l="es" aria-pressed="true">ES</button>
+    <button type="button" data-l="en" aria-pressed="false">EN</button>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="intro">
+    <div><h1 id="title"></h1></div>
+    <p class="lead" id="lead"></p>
+  </section>
+
+  <section class="kpis" id="kpis" aria-live="polite"></section>
+
+  <section class="grid">
+    <div class="card"><h2 id="hAgents"></h2><p class="sub" id="sAgents"></p><ul class="agents" id="agents"></ul></div>
+    <div class="card"><h2 id="hFeed"></h2><p class="sub" id="sFeed"></p><ul class="feed" id="feed"></ul></div>
+    <div class="card"><h2 id="hQueue"></h2><p class="sub" id="sQueue"></p><ul class="queue" id="queue"></ul>
+      <div class="btns" style="margin-top:12px"><button type="button" class="pill dark" id="approveAll"></button></div></div>
+  </section>
+
+  <section class="lower">
+    <div class="card"><h2 id="hHours"></h2><p class="sub" id="sHours"></p><div class="rows" id="hours"></div></div>
+    <div class="card"><h2 id="hSum"></h2><p class="sub" id="sSum"></p><p class="summary" id="summary"></p></div>
+  </section>
+
+  <div class="foot">
+    <span id="note"></span>
+    <div class="ctrl"><button type="button" class="pill" id="pause"></button><button type="button" class="pill" id="restart"></button></div>
+  </div>
+</main>
+
+<script>
+{
+const T={
+ es:{title:'Tu equipo de IA, trabajando ahora.',lead:'Cada empleado de IA tiene un puesto y usa las herramientas que la empresa ya tiene. Lo delicado espera tu aprobación.',
+  hAgents:'Empleados',sAgents:'Estado en tiempo real',hFeed:'Actividad en vivo',sFeed:'Lo que hicieron hoy',hQueue:'Para aprobar',sQueue:'Nada sale sin tu visto bueno',
+  approveAll:'Aprobar todo',approve:'Aprobar',review:'Revisar',approved:'Aprobado',hHours:'Horas ahorradas por empleado',sHours:'Tiempo que el equipo no tuvo que dedicar hoy',
+  hSum:'Resumen del día',sSum:'Lo arma el empleado de Reportes',kTasks:'Tareas resueltas',kHours:'Horas ahorradas hoy',kWait:'Esperan tu aprobación',
+  working:'trabajando',waiting:'esperando',idle:'listo',tasks:'tareas',task:'tarea',empty:'No hay nada pendiente.',pause:'Pausar',play:'Seguir',restart:'Reiniciar demo',
+  note:'Demo con datos de ejemplo. Empresas y montos ficticios.',scen:'Escenario',lang:'Idioma',h:'h'},
+ en:{title:'Your AI team, at work right now.',lead:'Each AI employee has one job and works inside the tools the company already uses. Anything sensitive waits for your approval.',
+  hAgents:'Employees',sAgents:'Live status',hFeed:'Live activity',sFeed:'What they did today',hQueue:'To approve',sQueue:'Nothing goes out without your sign-off',
+  approveAll:'Approve all',approve:'Approve',review:'Review',approved:'Approved',hHours:'Hours saved per employee',sHours:'Time your team didn’t have to spend today',
+  hSum:'Daily summary',sSum:'Written by the Reports employee',kTasks:'Tasks completed',kHours:'Hours saved today',kWait:'Awaiting your approval',
+  working:'working',waiting:'waiting',idle:'ready',tasks:'tasks',task:'task',empty:'Nothing pending.',pause:'Pause',play:'Resume',restart:'Restart demo',
+  note:'Demo with sample data. Companies and amounts are fictional.',scen:'Scenario',lang:'Language',h:'h'}};
+
+const S={
+ pyme:{client:{es:'Distribuidora Andes · pyme de distribución',en:'Andes Distribution · SMB'},
+  base:{c:{rec:31,doc:22,cob:6,rep:0},m:{rec:150,doc:170,cob:60,rep:0},x:4100000},
+  extra:{es:'Cobrado hoy',en:'Collected today'},extraFmt:v=>'$'+(v/1e6).toLocaleString('es-AR',{maximumFractionDigits:1})+' M',
+  agents:[
+   {id:'rec',n:{es:'Recepcionista',en:'Front desk'},r:{es:'Mail, WhatsApp y formularios',en:'Email, WhatsApp and forms'}},
+   {id:'doc',n:{es:'Carga de documentos',en:'Document entry'},r:{es:'Facturas y comprobantes',en:'Invoices and receipts'}},
+   {id:'cob',n:{es:'Cobranzas',en:'Collections'},r:{es:'Vencidos y recordatorios',en:'Overdue accounts and reminders'}},
+   {id:'rep',n:{es:'Reportes',en:'Reports'},r:{es:'Resumen para la dirección',en:'Summary for management'}}],
+  events:[
+   {a:'rec',m:6,t:{es:'Clasificó el mail de Transportes Ruta 5: factura enviada a Carga de documentos.',en:'Sorted an email from Ruta 5 Transport: invoice sent to Document entry.'}},
+   {a:'doc',m:8,t:{es:'Cargó la factura A 0003-4521 de Papelera Norte por $312.400.',en:'Entered invoice A 0003-4521 from Papelera Norte for $312,400.'}},
+   {a:'rec',m:5,t:{es:'Respondió a Lucía por WhatsApp con el catálogo actualizado.',en:'Replied to Lucía on WhatsApp with the updated catalog.'}},
+   {a:'cob',m:40,q:{es:['12 recordatorios de cobro listos','Facturas vencidas hace más de 15 días. Un mensaje personalizado por cliente.'],en:['12 payment reminders ready','Invoices more than 15 days overdue. One personalized message per customer.']},t:{es:'Preparó 12 recordatorios para facturas vencidas.',en:'Drafted 12 reminders for overdue invoices.'}},
+   {a:'doc',m:6,q:{es:['Dato dudoso en un ticket','Ticket de combustible de Juan P.: el CUIT no se lee bien. Revisá antes de cargarlo.'],en:['Unclear field on a receipt','Fuel receipt from Juan P.: the tax ID is hard to read. Check before entry.']},t:{es:'Leyó un ticket de combustible enviado por WhatsApp.',en:'Read a fuel receipt sent over WhatsApp.'}},
+   {a:'cob',m:10,money:3720000,t:{es:'Registró el pago de Agro Pampa por $3.720.000 y frenó sus avisos.',en:'Recorded Agro Pampa’s $3,720,000 payment and stopped its reminders.'}},
+   {a:'rec',m:7,q:{es:['Respuesta nueva para revisar','Consulta por precios mayoristas de Metalúrgica Sur. Respuesta propuesta lista.'],en:['New reply to review','Wholesale pricing question from Metalúrgica Sur. Draft reply ready.']},t:{es:'Recibió una consulta nueva por precios mayoristas.',en:'Received a new wholesale pricing question.'}},
+   {a:'doc',m:8,t:{es:'Cruzó 46 movimientos del banco con facturas: 44 coinciden.',en:'Matched 46 bank transactions with invoices: 44 match.'}},
+   {a:'cob',m:10,money:2450000,t:{es:'Registró el pago de Grupo Talar por $2.450.000.',en:'Recorded Grupo Talar’s $2,450,000 payment.'}},
+   {a:'rep',m:45,t:{es:'Armó el resumen del día para la dirección.',en:'Wrote the daily summary for management.'}}],
+  summary:{es:(k)=>`Hoy el equipo resolvió ${k.tasks} tareas y ahorró ${k.hours} horas. Se cobraron ${k.extra}. ${k.wait===1?'Queda 1 decisión esperando':'Quedan '+k.wait+' decisiones esperando'} tu aprobación; lo más urgente son los recordatorios de cobro.`,
+           en:(k)=>`Today the team completed ${k.tasks} tasks and saved ${k.hours} hours. ${k.extra} was collected. ${k.wait===1?'1 decision is':k.wait+' decisions are'} waiting for your approval; the payment reminders are the most urgent.`}},
+ saas:{client:{es:'Northwind Cloud · empresa de software',en:'Northwind Cloud · software company'},
+  base:{c:{sup:27,mig:4,onb:2,rep:0},m:{sup:290,mig:240,onb:120,rep:0},x:2600},
+  extra:{es:'Registros migrados',en:'Records migrated'},extraFmt:v=>v.toLocaleString('en-US'),
+  agents:[
+   {id:'sup',n:{es:'Soporte',en:'Support'},r:{es:'Responde con el centro de ayuda',en:'Answers from the help center'}},
+   {id:'mig',n:{es:'Migración de datos',en:'Data migration'},r:{es:'Trae los datos del sistema viejo',en:'Moves data off legacy systems'}},
+   {id:'onb',n:{es:'Alta de clientes',en:'Onboarding'},r:{es:'Configura cuentas nuevas',en:'Sets up new accounts'}},
+   {id:'rep',n:{es:'Reportes',en:'Reports'},r:{es:'Resumen para la dirección',en:'Summary for management'}}],
+  events:[
+   {a:'sup',m:12,t:{es:'Respondió “¿Cómo exporto mis registros?” con el centro de ayuda.',en:'Answered “How do I export my records?” from the help center.'}},
+   {a:'mig',m:90,recs:1240,t:{es:'Mapeó 1.240 registros del sistema viejo de Riverside Clinic.',en:'Mapped 1,240 records from Riverside Clinic’s legacy system.'}},
+   {a:'mig',m:20,q:{es:['18 registros para revisar','Campos que no coinciden entre el sistema viejo y el nuevo. Sugerencias listas.'],en:['18 records need review','Fields that don’t match between the old and new system. Suggestions ready.']},t:{es:'Detectó 18 registros con campos que no coinciden.',en:'Flagged 18 records with mismatched fields.'}},
+   {a:'onb',m:60,t:{es:'Cargó el catálogo de servicios y precios de Maple Dental.',en:'Loaded Maple Dental’s service catalog and price list.'}},
+   {a:'sup',m:15,q:{es:['Caso escalado','Un cliente reporta un error de facturación. Resumen y pasos ya probados, listos para tu equipo.'],en:['Escalated ticket','A customer reports a billing error. Summary and steps already tried, ready for your team.']},t:{es:'Escaló un caso de facturación con resumen armado.',en:'Escalated a billing ticket with a ready summary.'}},
+   {a:'mig',m:120,recs:3400,t:{es:'Importó 3.400 contactos sin duplicados.',en:'Imported 3,400 contacts with zero duplicates.'}},
+   {a:'onb',m:20,q:{es:['Cuenta lista para activar','Maple Dental: usuarios creados, datos migrados y guía de inicio preparada.'],en:['Account ready to go live','Maple Dental: users created, data migrated and getting-started guide prepared.']},t:{es:'Dejó lista la cuenta de Maple Dental.',en:'Prepared Maple Dental’s account for launch.'}},
+   {a:'sup',m:10,t:{es:'Resolvió 9 consultas de uso sin intervención humana.',en:'Resolved 9 how-to questions with no human involved.'}},
+   {a:'rep',m:45,t:{es:'Armó el resumen del día para la dirección.',en:'Wrote the daily summary for management.'}}],
+  summary:{es:(k)=>`Hoy el equipo resolvió ${k.tasks} tareas y ahorró ${k.hours} horas. Se migraron ${k.extra} registros. ${k.wait===1?'Queda 1 decisión esperando':'Quedan '+k.wait+' decisiones esperando'} tu aprobación; la cuenta de Maple Dental puede activarse hoy.`,
+           en:(k)=>`Today the team completed ${k.tasks} tasks and saved ${k.hours} hours. ${k.extra} records were migrated. ${k.wait===1?'1 decision is':k.wait+' decisions are'} waiting for your approval; Maple Dental’s account can go live today.`}}};
+
+let lang='es',scen='pyme',st,timer=null,paused=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function reset(){st={i:0,feed:[],queue:[],mins:{},count:{},busy:null,extra:0,tasks:0,clock:9*60+2};
+  const B=S[scen].base;S[scen].agents.forEach(a=>{st.mins[a.id]=B.m[a.id];st.count[a.id]=B.c[a.id];st.tasks+=B.c[a.id]});st.extra=B.x;
+  for(let k=0;k<3;k++)step(true);render()}
+
+function step(silent){const ev=S[scen].events[st.i];if(!ev){st.busy=null;if(!silent)render();return false}
+  st.i++;st.clock+=7+Math.round(Math.random()*9);st.busy=ev.a;st.count[ev.a]++;st.tasks++;
+  if(ev.money)st.extra+=ev.money;if(ev.recs)st.extra+=ev.recs;
+  if(ev.q)st.queue.unshift({ev,id:st.i});else st.mins[ev.a]+=ev.m;
+  st.feed.unshift({ev,time:st.clock});if(!silent)render();return true}
+
+function hm(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function hours(){return Object.values(st.mins).reduce((a,b)=>a+b,0)/60}
+
+function render(){const t=T[lang],sc=S[scen];document.documentElement.lang=lang;
+  ['title','lead','hAgents','sAgents','hFeed','sFeed','hQueue','sQueue','approveAll','hHours','sHours','hSum','sSum','note','restart'].forEach(k=>$(k).textContent=t[k]);
+  $('pause').textContent=paused?t.play:t.pause;$('client').textContent=sc.client[lang];
+  $('scen').setAttribute('aria-label',t.scen);$('lang').setAttribute('aria-label',t.lang);
+  $('sSaas').textContent=lang==='es'?'Software':'Software';$('sPyme').textContent=lang==='es'?'Pyme':'SMB';
+  const h=hours(),k={tasks:st.tasks,hours:h.toLocaleString(lang==='es'?'es-AR':'en-US',{maximumFractionDigits:1}),wait:st.queue.length,extra:sc.extraFmt(st.extra)};
+  $('kpis').innerHTML=[[t.kTasks,k.tasks],[t.kHours,k.hours+' '+t.h],[t.kWait,k.wait],[sc.extra[lang],k.extra]].map((x,i)=>`<div class="kpi${i===1?' hi':''}"><small>${esc(x[0])}</small><b class="num" style="color:${['','','var(--warn)','var(--mint)'][i]||'inherit'}">${esc(x[1])}</b></div>`).join('');
+  $('agents').innerHTML=sc.agents.map(a=>{const w=st.queue.some(q=>q.ev.a===a.id),on=st.busy===a.id&&!paused;
+    const s=on?t.working:w?t.waiting:t.idle;return `<li class="agent"><span class="dot ${on?'on':w?'wait':''}" aria-hidden="true"></span><div><b>${esc(a.n[lang])}</b><span>${esc(a.r[lang])} · ${esc(s)}</span></div><span class="c num">${st.count[a.id]} ${esc(st.count[a.id]===1?t.task:t.tasks)}</span></li>`}).join('');
+  const name=id=>sc.agents.find(a=>a.id===id).n[lang];
+  $('feed').innerHTML=st.feed.map(f=>`<li><time class="num">${hm(f.time)}</time><div><div class="who">${esc(name(f.ev.a))}${f.ev.q?`<span class="tag w">${esc(f.done?t.approved:t.review)}</span>`:''}</div>${esc(f.ev.t[lang])}</div></li>`).join('');
+  $('queue').innerHTML=st.queue.length?st.queue.map(q=>`<li class="q"><b>${esc(q.ev.q[lang][0])}</b><p>${esc(name(q.ev.a))} · ${esc(q.ev.q[lang][1])}</p><div class="btns"><button type="button" class="pill dark" data-ok="${q.id}">${esc(t.approve)}</button><button type="button" class="pill" data-ok="${q.id}">${esc(t.review)}</button></div></li>`).join(''):`<li class="empty">${esc(t.empty)}</li>`;
+  $('approveAll').disabled=!st.queue.length;$('approveAll').style.opacity=st.queue.length?1:.4;
+  const max=Math.max(1,...Object.values(st.mins));
+  const COLS=['var(--olive)','var(--mint)','var(--sky)','var(--warn)'];
+  $('hours').innerHTML=sc.agents.map((a,ai)=>`<div class="row"><span>${esc(a.n[lang])}</span><div class="track"><i style="width:${(st.mins[a.id]/max*100).toFixed(1)}%;background:${COLS[ai]}"></i></div><span class="num">${(st.mins[a.id]/60).toLocaleString(lang==='es'?'es-AR':'en-US',{maximumFractionDigits:1})} ${t.h}</span></div>`).join('');
+  $('summary').textContent=sc.summary[lang](k)}
+
+function approve(id){const i=st.queue.findIndex(q=>q.id===id);if(i<0)return;const q=st.queue.splice(i,1)[0];
+  st.mins[q.ev.a]+=q.ev.m;const f=st.feed.find(f=>f.ev===q.ev);if(f)f.done=true;render()}
+
+function tick(){if(!paused&&!step(false)){clearInterval(timer);timer=null}}
+function start(){clearInterval(timer);timer=setInterval(tick,2600)}
+
+$('queue').addEventListener('click',e=>{const b=e.target.closest('[data-ok]');if(b)approve(+b.dataset.ok)});
+$('approveAll').addEventListener('click',()=>{[...st.queue].forEach(q=>approve(q.id))});
+$('scen').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;scen=b.dataset.s;
+  $('scen').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));reset();start()});
+$('lang').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;lang=b.dataset.l;
+  $('lang').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+$('pause').addEventListener('click',()=>{paused=!paused;render()});
+$('restart').addEventListener('click',()=>{paused=false;reset();start()});
+reset();start();
+}
+</script>
+</body>
+</html>
