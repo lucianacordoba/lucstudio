@@ -81,6 +81,14 @@ header.solid .logo i{color:var(--oliveL)}
 .live{display:flex;align-items:center;gap:8px;color:var(--cream)}
 .live i{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(20,217,154,.25);animation:pulse 1.6s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 8px transparent}}
+.pSeg{display:inline-flex;background:rgba(243,239,234,.08);border-radius:999px;padding:3px}.pSeg button{border-radius:999px;padding:6px 12px;min-height:32px;font-size:12.5px;color:rgba(243,239,234,.65)}.pSeg button[aria-pressed=true]{background:var(--olive);color:#fff}
+.who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:44px}
+.whoC{background:var(--surf);border:1px solid var(--line);border-top-color:rgba(243,239,234,.2);border-radius:26px;padding:clamp(22px,3vw,34px);display:flex;flex-direction:column}
+.whoC .tagS{align-self:flex-start;font-size:12.5px;font-weight:600;border-radius:999px;padding:4px 12px;margin-bottom:18px}
+.whoC p{color:var(--stone);margin:10px 0 0}
+.whoC ul{list-style:none;padding:0;margin:20px 0 22px;display:flex;flex-wrap:wrap;gap:8px}.whoC li{font-size:13.5px;background:var(--surf2);border-radius:999px;padding:6px 12px}
+.whoC .ex{border-top:1px solid var(--line);padding-top:16px;margin-top:auto;font-size:15px;color:var(--cream)}
+.whoC .btn{align-self:flex-start;margin-top:20px}
 .pKpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
 .pK{background:rgba(243,239,234,.06);border-radius:14px;padding:12px 14px}
 .pK small{display:block;font-size:12px;color:rgba(243,239,234,.55)}
@@ -183,7 +191,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 [data-reveal]{opacity:0;transform:translateY(30px);transition:opacity 1.1s var(--ease),transform 1.1s var(--ease)}
 [data-reveal].in{opacity:1;transform:none}
 
-@media(max-width:1000px){.links{display:none}.menuBtn{display:block}.lang{margin-left:6px}
+@media(max-width:1000px){.who{grid-template-columns:minmax(0,1fr)}.links{display:none}.menuBtn{display:block}.lang{margin-left:6px}
  .mobile.open{display:block;background:rgba(20,20,22,.96);backdrop-filter:blur(18px);color:var(--cream);border-bottom:1px solid var(--line)}
  .mobile nav{display:grid;gap:4px;padding:16px max(5vw,18px) 26px;font:400 30px/1.4 "Newsreader",serif}
  .heroGrid,.split,.cGrid{grid-template-columns:minmax(0,1fr)}
@@ -194,7 +202,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
  .agent{grid-template-columns:minmax(0,1fr);gap:6px}
  .method{grid-template-columns:repeat(2,minmax(0,1fr))}.rail{display:none}
  .approve{left:-6px}.tagFloat{right:-6px}}
-@media(max-width:640px){.trustRow{grid-template-columns:minmax(0,1fr)}.trustRow div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}
+@media(max-width:640px){.who{grid-template-columns:minmax(0,1fr)}.trustRow{grid-template-columns:minmax(0,1fr)}.trustRow div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}
 .method{grid-template-columns:minmax(0,1fr)}.cBtns{grid-template-columns:minmax(0,1fr)}
  .pKpis{grid-template-columns:repeat(2,minmax(0,1fr))}.pKpis .pK:last-child{display:none}.facts{gap:14px;flex-direction:column}
  .approve{position:relative;left:0;bottom:0;width:100%;margin-top:-18px;transform:rotate(-1.5deg)}.tagFloat{top:auto;bottom:auto;right:-4px;top:-14px}
@@ -208,13 +216,13 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   <div class="wrap nav">
     <a href="#inicio" class="logo" aria-label="delega.">delega<i>.</i></a>
     <nav class="links" aria-label="Secciones">
-      <a href="#como" data-i18n="nav.how"></a><a href="#empleados" data-i18n="nav.agents"></a><a href="#tableros" data-i18n="nav.dash"></a><a href="#contacto" data-i18n="nav.contact"></a>
+      <a href="#para-quien" data-i18n="nav.who"></a><a href="#como" data-i18n="nav.how"></a><a href="#empleados" data-i18n="nav.agents"></a><a href="#tableros" data-i18n="nav.dash"></a><a href="#contacto" data-i18n="nav.contact"></a>
     </nav>
     <button class="menuBtn" id="menuBtn" aria-expanded="false" aria-controls="mobile" data-i18n="nav.menu"></button>
     <div class="lang" role="group" aria-label="Idioma / Language"><button data-lang="es" aria-pressed="true">ES</button><button data-lang="en" aria-pressed="false">EN</button></div>
   </div>
   <div class="mobile" id="mobile"><nav aria-label="Menú">
-    <a href="#como" data-i18n="nav.how"></a><a href="#empleados" data-i18n="nav.agents"></a><a href="#tableros" data-i18n="nav.dash"></a><a href="#contacto" data-i18n="nav.contact"></a>
+    <a href="#para-quien" data-i18n="nav.who"></a><a href="#como" data-i18n="nav.how"></a><a href="#empleados" data-i18n="nav.agents"></a><a href="#tableros" data-i18n="nav.dash"></a><a href="#contacto" data-i18n="nav.contact"></a>
   </nav></div>
 </header>
 
@@ -232,7 +240,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
     </div>
     <div class="stageWrap fade f2" aria-label="Panel de demostración">
       <div class="panel">
-        <div class="pTop"><span class="live"><i></i><span data-i18n="p.live"></span></span><span data-i18n="p.client"></span></div>
+        <div class="pTop"><span class="live"><i></i><span data-i18n="p.live"></span></span><div class="pSeg" role="group" aria-label="Ejemplo"><button type="button" data-sc="pyme" aria-pressed="true" data-i18n="p.sPyme"></button><button type="button" data-sc="saas" aria-pressed="false" data-i18n="p.sSaas"></button></div></div>
         <div class="pKpis">
           <div class="pK hi"><small data-i18n="p.k1"></small><b class="num" id="pHours">6,7 h</b></div>
           <div class="pK"><small data-i18n="p.k2"></small><b class="num" id="pTasks">63</b></div>
@@ -240,7 +248,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
         </div>
         <ul class="pFeed" id="pFeed" aria-live="off"></ul>
       </div>
-      <div class="approve" id="approveCard"><b data-i18n="p.ap.t"></b><p data-i18n="p.ap.d"></p><div class="row"><span data-i18n="p.ap.ok"></span><span data-i18n="p.ap.rv"></span></div></div>
+      <div class="approve" id="approveCard"><b id="apT"></b><p id="apD"></p><div class="row"><span data-i18n="p.ap.ok"></span><span data-i18n="p.ap.rv"></span></div></div>
       <div class="tagFloat"><span data-i18n="p.tag"></span><b class="num">4 / 4</b></div>
     </div>
   </div>
@@ -251,6 +259,30 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
     <div><h3 data-i18n="t1.t"></h3><p data-i18n="t1.d"></p></div>
     <div><h3 data-i18n="t2.t"></h3><p data-i18n="t2.d"></p></div>
     <div><h3 data-i18n="t3.t"></h3><p data-i18n="t3.d"></p></div>
+  </div>
+</section>
+
+<section class="band" id="para-quien" style="padding-bottom:clamp(48px,6vw,88px)">
+  <div class="wrap">
+    <p class="kicker" data-i18n="who.k"></p>
+    <h2 data-i18n="who.t" data-reveal></h2>
+    <p class="lead" data-i18n="who.lead"></p>
+    <div class="who">
+      <article class="whoC" data-reveal>
+        <span class="tagS" style="background:var(--olive);color:#fff" data-i18n="who.a.tag"></span>
+        <h3 data-i18n="who.a.t"></h3><p data-i18n="who.a.d"></p>
+        <ul><li data-i18n="ag.rec"></li><li data-i18n="ag.doc"></li><li data-i18n="ag.cob"></li><li data-i18n="who.ap"></li></ul>
+        <p class="ex" data-i18n="who.a.ex"></p>
+        <a href="demo.html#pyme" class="btn sm"><span data-i18n="who.a.cta"></span><span class="arrow"></span></a>
+      </article>
+      <article class="whoC" data-reveal>
+        <span class="tagS" style="background:var(--mint);color:#141416" data-i18n="who.b.tag"></span>
+        <h3 data-i18n="who.b.t"></h3><p data-i18n="who.b.d"></p>
+        <ul><li data-i18n="ag.sup"></li><li data-i18n="who.mig"></li><li data-i18n="who.sales"></li><li data-i18n="ag.rep"></li></ul>
+        <p class="ex" data-i18n="who.b.ex"></p>
+        <a href="demo.html#software" class="btn sm"><span data-i18n="who.b.cta"></span><span class="arrow"></span></a>
+      </article>
+    </div>
   </div>
 </section>
 
@@ -381,7 +413,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 const CONFIG={email:'luli.cordoba99@gmail.com',whatsapp:'5493854355000',whatsappLabel:'+54 9 385 435 5000'};
 
 const I={
-es:{'nav.how':'Cómo funciona','nav.agents':'Empleados','nav.dash':'Tableros','nav.contact':'Contacto','nav.menu':'Menú',
+es:{'nav.who':'Para quién','p.sPyme':'Pyme','p.sSaas':'Software',
+'who.k':'Para quién trabajamos','who.t':'Dos tipos de empresa, <em>el mismo método.</em>','who.lead':'Trabajamos con pymes de cualquier rubro y con empresas de software que atienden a cientos de clientes. Cambian los empleados de IA; el diagnóstico, la aprobación humana y el tablero son los mismos.',
+'who.a.tag':'Pymes y servicios','who.a.t':'La administración, sin el trabajo repetitivo.','who.a.d':'Distribuidoras, comercios, estudios contables, inmobiliarias, logística: empresas donde el día se va en consultas, facturas y cobros.','who.ap':'Cuentas a pagar','who.a.ex':'Ejemplo: una distribuidora que recibe 100 consultas por día por mail y WhatsApp y concilia el banco a mano.','who.a.cta':'Ver demo de pyme',
+'who.b.tag':'Empresas de software','who.b.t':'Más clientes, sin sumar gente al soporte.','who.b.d':'Plataformas y SaaS que suman cuentas nuevas todos los meses y responden las mismas dudas una y otra vez.','who.mig':'Alta y migración','who.sales':'Ventas','who.b.ex':'Ejemplo: un software que migra los datos de cada cliente nuevo desde su sistema anterior y lo deja listo para usar.','who.b.cta':'Ver demo de software',
+'nav.how':'Cómo funciona','nav.agents':'Empleados','nav.dash':'Tableros','nav.contact':'Contacto','nav.menu':'Menú',
 'hero.l1':'Delegá lo repetitivo.','hero.l2':'Quedate con <em>lo importante.</em>',
 'hero.lead':'Empleados de IA que trabajan con las herramientas de tu empresa y tableros que muestran qué hicieron. Nada sale sin tu aprobación.',
 'cta.diag':'Pedir un diagnóstico','cta.demo':'Ver la demo en vivo',
@@ -412,7 +448,11 @@ es:{'nav.how':'Cómo funciona','nav.agents':'Empleados','nav.dash':'Tableros','n
 'c.k':'Contacto','c.t':'¿Qué tarea te gustaría <em>delegar primero?</em>','c.lead':'Contanos cómo trabaja tu equipo y te proponemos un diagnóstico sin costo. Respondemos en menos de 48 horas, en español o en inglés.',
 'c.wa':'WhatsApp','c.mail':'Escribir un email','f.by':'Empleados de IA y tableros para empresas · Desde Argentina, para el mundo',
 'msg':'Hola, quiero pedir un diagnóstico para mi empresa.'},
-en:{'nav.how':'How it works','nav.agents':'Employees','nav.dash':'Dashboards','nav.contact':'Contact','nav.menu':'Menu',
+en:{'nav.who':'Who it’s for','p.sPyme':'SMB','p.sSaas':'Software',
+'who.k':'Who we work with','who.t':'Two kinds of company, <em>one method.</em>','who.lead':'We work with small and mid-sized businesses in any industry, and with software companies serving hundreds of customers. The AI employees change; the assessment, human approval and dashboard stay the same.',
+'who.a.tag':'SMBs and services','who.a.t':'Back-office work, without the repetition.','who.a.d':'Distributors, retailers, accounting firms, real estate, logistics: companies whose day goes into questions, invoices and collections.','who.ap':'Accounts payable','who.a.ex':'Example: a distributor that gets 100 questions a day by email and WhatsApp and reconciles its bank statement by hand.','who.a.cta':'See the SMB demo',
+'who.b.tag':'Software companies','who.b.t':'More customers, without growing the support team.','who.b.d':'Platforms and SaaS companies that add new accounts every month and answer the same questions again and again.','who.mig':'Onboarding & migration','who.sales':'Sales','who.b.ex':'Example: a software company that migrates every new customer’s data from their previous system and gets them ready to go.','who.b.cta':'See the software demo',
+'nav.how':'How it works','nav.agents':'Employees','nav.dash':'Dashboards','nav.contact':'Contact','nav.menu':'Menu',
 'hero.l1':'Delegate the repetitive.','hero.l2':'Keep <em>what matters.</em>',
 'hero.lead':'AI employees that work inside your company’s tools, and dashboards that show what they did. Nothing goes out without your approval.',
 'cta.diag':'Request an assessment','cta.demo':'See the live demo',
@@ -455,9 +495,17 @@ const AGENTS=[
  {n:{es:'Reportes',en:'Reports'},d:{es:'Arma el resumen diario o semanal para la dirección.',en:'Writes the daily or weekly summary for leadership.'},a:{es:'Lo recibís listo',en:'Delivered ready to read'}}];
 
 
-const FEED={es:[['Recepcionista','Clasificó un mail: factura enviada a Carga.'],['Carga de documentos','Cargó la factura A 0003-4521 · $312.400.'],['Recepcionista','Respondió a Lucía con el catálogo nuevo.'],['Cobranzas','Registró el pago de Agro Pampa.'],['Carga de documentos','Concilió el extracto del banco: 46 movimientos.'],['Soporte','Resolvió una duda de uso sin intervención.'],['Cobranzas','Preparó 12 recordatorios de cobro.'],['Reportes','Actualizó el resumen del día.']],
+const FEED_P={es:[['Recepcionista','Clasificó un mail: factura enviada a Carga.'],['Carga de documentos','Cargó la factura A 0003-4521 · $312.400.'],['Recepcionista','Respondió a Lucía con el catálogo nuevo.'],['Cobranzas','Registró el pago de Agro Pampa.'],['Carga de documentos','Concilió el extracto del banco: 46 movimientos.'],['Soporte','Resolvió una duda de uso sin intervención.'],['Cobranzas','Preparó 12 recordatorios de cobro.'],['Reportes','Actualizó el resumen del día.']],
  en:[['Front desk','Sorted an email: invoice sent to Entry.'],['Document entry','Entered invoice A 0003-4521 · $312,400.'],['Front desk','Sent Lucía the new catalog.'],['Collections','Recorded Agro Pampa’s payment.'],['Document entry','Reconciled the bank statement: 46 transactions.'],['Support','Solved a how-to question on its own.'],['Collections','Drafted 12 payment reminders.'],['Reports','Updated today’s summary.']]};
 
+const FEED_S={es:[['Soporte','Respondió “¿Cómo exporto mis registros?” sin intervención.'],['Migración de datos','Mapeó 1.240 registros del sistema anterior de un cliente nuevo.'],['Alta de clientes','Configuró usuarios y permisos de una cuenta nueva.'],['Soporte','Escaló un caso de facturación con el resumen armado.'],['Migración de datos','Importó 3.400 contactos sin duplicados.'],['Ventas','Agendó una demo con una cuenta que pidió precios.'],['Reportes','Actualizó el tablero de clientes activos.']],
+ en:[['Support','Answered “How do I export my records?” on its own.'],['Data migration','Mapped 1,240 records from a new customer’s old system.'],['Onboarding','Set up users and permissions for a new account.'],['Support','Escalated a billing ticket with a ready summary.'],['Data migration','Imported 3,400 contacts with zero duplicates.'],['Sales','Booked a demo with an account that asked for pricing.'],['Reports','Updated the active-customers dashboard.']]};
+const SC={pyme:{feed:FEED_P,ap:{es:['12 recordatorios de cobro listos','Facturas vencidas hace más de 15 días. Un mensaje por cliente.'],en:['12 payment reminders ready','Invoices more than 15 days overdue. One message per customer.']},h:6.7,t:63},
+ saas:{feed:FEED_S,ap:{es:['18 registros para revisar','Campos que no coinciden entre el sistema anterior y el nuevo. Sugerencias listas.'],en:['18 records need review','Fields that don’t match between the old and new system. Suggestions ready.']},h:11.4,t:88}};
+let sc='pyme',picked=false;
+function setSc(v){sc=v;$$('.pSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sc===sc));
+  $('#apT').textContent=SC[sc].ap[lang][0];$('#apD').textContent=SC[sc].ap[lang][1];$('#pHours').dataset.v=SC[sc].h;
+  $('#pFeed').innerHTML='';fi=0;clock=9*60+40;for(let k=0;k<4;k++)pushFeed()}
 let lang='es';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -471,18 +519,20 @@ function render(){const t=I[lang];document.documentElement.lang=lang;
   $$('[data-i18n]').forEach(el=>{const v=t[el.dataset.i18n];if(v!==undefined)el.innerHTML=v});
   $$('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
   $('#cat').innerHTML=AGENTS.map(a=>`<div class="agent" data-reveal><h3>${esc(a.n[lang])}${a.first?`<span class="first">${lang==='es'?'Empieza acá':'Start here'}</span>`:''}</h3><p>${esc(a.d[lang])}</p><small>${esc(a.a[lang])}</small></div>`).join('');
-  $('#pFeed').innerHTML='';fi=0;for(let k=0;k<4;k++)pushFeed();
+  setSc(sc);
   links();observe()}
 
 let fi=0,clock=9*60+40;
-function pushFeed(){const f=FEED[lang][fi%FEED[lang].length];fi++;clock+=6+Math.round(Math.random()*8);
+function pushFeed(){const F=SC[sc].feed[lang];const f=F[fi%F.length];fi++;clock+=6+Math.round(Math.random()*8);
   const li=document.createElement('li');li.innerHTML=`<time class="num">${String(Math.floor(clock/60)%24).padStart(2,'0')}:${String(clock%60).padStart(2,'0')}</time><div><b>${esc(f[0])}</b>${esc(f[1])}</div>`;
   const ul=$('#pFeed');ul.prepend(li);while(ul.children.length>5)ul.lastChild.remove();
   const h=parseFloat(($('#pHours').dataset.v||'6.7'))+0.1+Math.random()*0.2;$('#pHours').dataset.v=h;
   $('#pHours').textContent=h.toLocaleString(lang==='es'?'es-AR':'en-US',{maximumFractionDigits:1})+' h';
-  $('#pTasks').textContent=String(63+fi)}
+  $('#pTasks').textContent=String(SC[sc].t+fi)}
 setInterval(pushFeed,2800);
 setInterval(()=>{$('#approveCard').classList.toggle('ok')},2400);
+setInterval(()=>{if(!picked)setSc(sc==='pyme'?'saas':'pyme')},14000);
+$$('.pSeg button').forEach(b=>b.addEventListener('click',()=>{picked=true;setSc(b.dataset.sc)}));
 
 let io;function observe(){if(io)io.disconnect();
   io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});

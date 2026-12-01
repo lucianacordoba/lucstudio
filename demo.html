@@ -162,7 +162,7 @@ const S={
            en:(k)=>`Today the team completed ${k.tasks} tasks and saved ${k.hours} hours. ${k.extra} was collected. ${k.wait===1?'1 decision is':k.wait+' decisions are'} waiting for your approval; the payment reminders are the most urgent.`}},
  saas:{client:{es:'Northwind Cloud · empresa de software',en:'Northwind Cloud · software company'},
   base:{c:{sup:27,mig:4,onb:2,rep:0},m:{sup:290,mig:240,onb:120,rep:0},x:2600},
-  extra:{es:'Registros migrados',en:'Records migrated'},extraFmt:v=>v.toLocaleString('en-US'),
+  extra:{es:'Registros migrados',en:'Records migrated'},extraFmt:v=>v.toLocaleString(lang==='es'?'es-AR':'en-US'),
   agents:[
    {id:'sup',n:{es:'Soporte',en:'Support'},r:{es:'Responde con el centro de ayuda',en:'Answers from the help center'}},
    {id:'mig',n:{es:'Migración de datos',en:'Data migration'},r:{es:'Trae los datos del sistema viejo',en:'Moves data off legacy systems'}},
@@ -230,6 +230,8 @@ $('lang').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!
   $('lang').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 $('pause').addEventListener('click',()=>{paused=!paused;render()});
 $('restart').addEventListener('click',()=>{paused=false;reset();start()});
+function fromHash(){const h=location.hash.replace('#','');if(h==='software'||h==='pyme'){scen=h==='software'?'saas':'pyme';$('scen').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===scen))}}
+fromHash();addEventListener('hashchange',()=>{fromHash();reset();start()});
 reset();start();
 }
 </script>
