@@ -548,7 +548,7 @@ const I18N = {
     'sectors.1':'Marcas &amp; Cosmética', 'sectors.2':'Arquitectura &amp; Lifestyle', 'sectors.3':'Gastronomía de autor', 'sectors.4':'Organizaciones públicas y privadas',
     'process.label':'Proceso', 'process.t':'Cinco escenas, un solo guión.',
     'projects.label':'Proyectos', 'projects.t':'Casos reales.',
-    'projects.some':'Algunas muestras', 'projects.all':'Todos', 'projects.walk':'Recorrido · muestra', 'projects.lock':'Muestra protegida', 'projects.palette':'Paleta', 'projects.art':'Dirección de arte', 'projects.demo':'Solicitar Demo Completa',
+    'projects.some':'Algunas muestras', 'projects.all':'Todos', 'projects.walk':'Recorrido · muestra', 'projects.lock':'Muestra protegida', 'projects.palette':'Paleta', 'projects.art':'Dirección de arte', 'projects.demo':'Solicitar Demo Completa', 'projects.live':'Ver sitio en vivo',
         'close.t':'Iniciemos tu próximo proyecto.',
     'close.d':'Contame qué tenés en mente. Definimos juntos la dirección, el alcance y los tiempos.',
     'close.cta':'Volver al contacto',
@@ -603,7 +603,7 @@ const I18N = {
     'sectors.1':'Brands &amp; Beauty', 'sectors.2':'Architecture &amp; Lifestyle', 'sectors.3':'Signature hospitality', 'sectors.4':'Public and private organizations',
     'process.label':'Process', 'process.t':'Five scenes, one script.',
     'projects.label':'Projects', 'projects.t':'Real cases.',
-    'projects.some':'A few samples', 'projects.all':'All', 'projects.walk':'Walkthrough · preview', 'projects.lock':'Protected preview', 'projects.palette':'Palette', 'projects.art':'Art direction', 'projects.demo':'Request Full Demo',
+    'projects.some':'A few samples', 'projects.all':'All', 'projects.walk':'Walkthrough · preview', 'projects.lock':'Protected preview', 'projects.palette':'Palette', 'projects.art':'Art direction', 'projects.demo':'Request Full Demo', 'projects.live':'Visit live site',
         'close.t':'Let’s start your next project.',
     'close.d':'Tell me what you have in mind. Together we’ll define the direction, the scope and the timeline.',
     'close.cta':'Back to contact',
@@ -647,6 +647,17 @@ const PROCESS = [
 
 /* Casos reales. Para sumar uno: copiá un bloque, cambiá los textos y la imagen del recorrido (captura larga, sin logos). */
 const PROJECTS = [
+  {
+    id:'natalia', name:'Lic. Natalia Juárez Trotta', year:'2026', real:true,
+    url:'https://psicologanataliajuareztrotta.pages.dev',
+    category:{ es:'Salud mental', en:'Mental health' },
+    status:{ es:'Caso real', en:'Real case' },
+    kind:{ es:'Web para psicóloga clínica', en:'Website for a clinical psychologist' },
+    art:{ es:'Serif delicada con su firma manuscrita, lino, salvia y un durazno tomado de su logo en acuarela. Una portada serena con palabras que respiran, un ejercicio de respiración guiada y un camino claro para agendar la primera sesión por WhatsApp.',
+          en:'A delicate serif with her handwritten signature, linen, sage and a peach taken from her watercolour logo. A calm cover with breathing words, a guided breathing exercise and a clear path to book the first session on WhatsApp.' },
+    palette:['#F6F1EB', '#E6C3B0', '#8A9A7E', '#56664F'],
+    video:'natalia.mp4', poster:'natalia.webp',
+  },
   {
     id:'alba', name:'Alba Café', year:'2026', real:true,
     category:{ es:'Gastronomía & Café', en:'Food & Coffee' },
@@ -764,7 +775,9 @@ const PROJECTS = [
           <p class="mt-3 text-[14.5px] leading-relaxed text-inkSoft">${p.art[lang]}</p>
         </div>
       </div>
-      <a href="#contacto" data-demo="${p.name}" class="btn mt-8 w-full sm:w-auto justify-between">${t('projects.demo')} <span class="arrow"></span></a>
+      ${p.url
+        ? `<a href="${p.url}" target="_blank" rel="noopener" class="btn btn-solid mt-8 w-full sm:w-auto justify-between">${t('projects.live')} <span class="arrow"></span></a>`
+        : `<a href="#contacto" data-demo="${p.name}" class="btn mt-8 w-full sm:w-auto justify-between">${t('projects.demo')} <span class="arrow"></span></a>`}
     </article>`;
 
   const bindScreens = () => $$('[data-screen]', grid).forEach(screen => {
